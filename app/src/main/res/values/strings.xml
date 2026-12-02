@@ -31,4 +31,6 @@
     <string name="update_available">Update Available</string>
     <string name="update_available_message">A new version of Rollit is available. Update now to get the latest features and improvements.</string>
     <string name="update_now">Update Now</string>
+    <string name="volunteer_donation_title">Support the app</string>
+    <string name="volunteer_donation_header">Seeing this helps the app to keep alive</string>
 </resources>

@@ -21,4 +21,5 @@ data class RollUiState(
     val shakeSensitivity: Float = 2.5f,
     val lastTrigger: RollTrigger? = null,
     val isUpdateAvailable: Boolean = false,
+    val showVolunteerScreen: Boolean = false,
 )

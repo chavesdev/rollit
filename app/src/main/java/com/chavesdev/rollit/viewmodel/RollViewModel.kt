@@ -198,6 +198,10 @@ class RollViewModel(
         }
     }
 
+    fun showVolunteerScreen(show: Boolean) {
+        _uiState.update { it.copy(showVolunteerScreen = show) }
+    }
+
     companion object {
         const val MIN_QUANTITY = 1
         const val MAX_QUANTITY = 10

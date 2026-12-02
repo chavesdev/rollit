@@ -17,6 +17,11 @@ import com.chavesdev.rollit.hardware.FeedbackManager
 import com.chavesdev.rollit.ui.screens.MainRollScreen
 import com.chavesdev.rollit.ui.theme.RollitTheme
 import com.chavesdev.rollit.viewmodel.RollViewModel
+import com.google.android.libraries.ads.mobile.sdk.MobileAds
+import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import com.google.android.play.core.appupdate.AppUpdateInfo
 import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
@@ -43,7 +48,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        com.google.android.gms.ads.MobileAds.initialize(this)
+        CoroutineScope(Dispatchers.IO).launch {
+            MobileAds.initialize(
+                applicationContext,
+                InitializationConfig.Builder(getString(R.string.app_add_id)).build()
+            )
+        }
 
         feedbackManager = FeedbackManager(applicationContext)
 
