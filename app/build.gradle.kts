@@ -15,8 +15,8 @@ android {
         applicationId = "com.chavesdev.rollit"
         minSdk = 24
         targetSdk = 37
-        versionCode = 100000301
-        versionName = "1.0.301"
+        versionCode = 100000320
+        versionName = "1.0.320"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
