@@ -15,8 +15,8 @@ android {
         applicationId = "com.chavesdev.rollit"
         minSdk = 24
         targetSdk = 37
-        versionCode = 100000301
-        versionName = "1.0.301"
+        versionCode = 100000320
+        versionName = "1.0.320"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -84,10 +84,10 @@ dependencies {
     implementation(libs.moshi.kotlin)
     implementation(libs.okhttp)
     implementation(libs.play.services.location)
-    implementation(libs.play.services.ads)
     implementation(libs.retrofit)
     implementation(libs.inapp.update)
     implementation(libs.inapp.update.ktx)
+    implementation(libs.ads.mobile.sdk)
 
 
     testImplementation(libs.androidx.core)
@@ -97,7 +97,7 @@ dependencies {
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(libs.androidx.junit)
+//    androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.runner)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)

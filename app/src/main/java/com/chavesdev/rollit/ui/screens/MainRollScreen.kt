@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.VolunteerActivism
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -57,18 +58,26 @@ fun MainRollScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    MainRollScreenContent(
-        uiState = uiState,
-        onSwipeRoll = { viewModel.triggerRoll(RollTrigger.GESTURE_SWIPE) },
-        onShakeRoll = { viewModel.rollDice(RollTrigger.DEVICE_SHAKE) },
-        onShakeToggle = viewModel::setShakeEnabled,
-        onSoundToggle = viewModel::setSoundEnabled,
-        onHapticsToggle = viewModel::setHapticsEnabled,
-        onSensitivityChange = viewModel::setShakeSensitivity,
-        onUpdateClick = onUpdateClick,
-        onUpdateDismiss = { viewModel.setUpdateAvailable(false) },
-        modifier = modifier
-    )
+    if (uiState.showVolunteerScreen) {
+        VolunteerSupportScreen(
+            onBackClick = { viewModel.showVolunteerScreen(false) },
+            modifier = modifier
+        )
+    } else {
+        MainRollScreenContent(
+            uiState = uiState,
+            onSwipeRoll = { viewModel.triggerRoll(RollTrigger.GESTURE_SWIPE) },
+            onShakeRoll = { viewModel.rollDice(RollTrigger.DEVICE_SHAKE) },
+            onVolunteerClick = { viewModel.showVolunteerScreen(true) },
+            onShakeToggle = viewModel::setShakeEnabled,
+            onSoundToggle = viewModel::setSoundEnabled,
+            onHapticsToggle = viewModel::setHapticsEnabled,
+            onSensitivityChange = viewModel::setShakeSensitivity,
+            onUpdateClick = onUpdateClick,
+            onUpdateDismiss = { viewModel.setUpdateAvailable(false) },
+            modifier = modifier
+        )
+    }
 }
 
 /**
@@ -80,6 +89,7 @@ fun MainRollScreenContent(
     uiState: RollUiState,
     onSwipeRoll: () -> Unit,
     onShakeRoll: () -> Unit,
+    onVolunteerClick: () -> Unit,
     onShakeToggle: (Boolean) -> Unit,
     onSoundToggle: (Boolean) -> Unit,
     onHapticsToggle: (Boolean) -> Unit,
@@ -112,6 +122,14 @@ fun MainRollScreenContent(
                     )
                 },
                 actions = {
+                    // Volunteer Activism Icon beside the settings icon
+                    IconButton(onClick = onVolunteerClick) {
+                        Icon(
+                            imageVector = Icons.Default.VolunteerActivism,
+                            contentDescription = "Support App",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                     IconButton(onClick = { showSettingsSheet = true }) {
                         Icon(
                             imageVector = Icons.Default.Settings,
@@ -219,6 +237,7 @@ fun MainRollScreenPreview() {
             uiState = sampleState,
             onSwipeRoll = {},
             onShakeRoll = {},
+            onVolunteerClick = {},
             onShakeToggle = {},
             onSoundToggle = {},
             onHapticsToggle = {},
