@@ -32,7 +32,7 @@ android {
         }
 
         debug {
-            isMinifyEnabled = true
+            isMinifyEnabled = false
             isShrinkResources = true
             applicationIdSuffix = ".debug"
             isDebuggable = true
