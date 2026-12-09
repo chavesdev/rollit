@@ -7,7 +7,6 @@ import org.junit.Test
 import kotlin.random.Random
 
 class DiceTypeTest {
-
     @Test
     fun testDiceSidesAndNames() {
         assertEquals(4, DiceType.D4.sides)

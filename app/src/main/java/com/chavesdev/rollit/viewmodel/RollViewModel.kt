@@ -23,7 +23,6 @@ class RollViewModel(
     private val feedbackManager: FeedbackManager? = null,
     private val random: Random = Random.Default,
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow(RollUiState())
     val uiState: StateFlow<RollUiState> = _uiState.asStateFlow()
 
@@ -94,7 +93,7 @@ class RollViewModel(
             it.copy(
                 isRolling = false,
                 rollingDisplayValues = emptyList(),
-                currentResult = null
+                currentResult = null,
             )
         }
     }
@@ -113,67 +112,70 @@ class RollViewModel(
         val targetModifier = (modifier ?: _uiState.value.modifier)
 
         rollJob?.cancel()
-        rollJob = viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    isRolling = true,
-                    lastTrigger = trigger
-                )
-            }
-
-            // Coroutine-based rolling animation sequence over ~600ms
-            val steps = ANIMATION_STEPS
-            val stepDelay = ANIMATION_DURATION_MS / steps
-
-            for (step in 1..steps) {
-                val displayValues = List(targetQuantity) { random.nextInt(1, targetDiceType.sides + 1) }
-                _uiState.update { it.copy(rollingDisplayValues = displayValues) }
-
-                if (_uiState.value.isSoundEnabled || _uiState.value.isHapticsEnabled) {
-                    feedbackManager?.playClickFeedback()
+        rollJob =
+            viewModelScope.launch {
+                _uiState.update {
+                    it.copy(
+                        isRolling = true,
+                        lastTrigger = trigger,
+                    )
                 }
 
-                delay(stepDelay)
-            }
+                // Coroutine-based rolling animation sequence over ~600ms
+                val steps = ANIMATION_STEPS
+                val stepDelay = ANIMATION_DURATION_MS / steps
 
-            // Settle on final result
-            val rollValues = targetDiceType.rollMultiple(targetQuantity, random)
-            val finalResult = RollResult(
-                diceType = targetDiceType,
-                quantity = targetQuantity,
-                rolls = rollValues,
-                modifier = targetModifier,
-                label = label,
-            )
+                for (step in 1..steps) {
+                    val displayValues = List(targetQuantity) { random.nextInt(1, targetDiceType.sides + 1) }
+                    _uiState.update { it.copy(rollingDisplayValues = displayValues) }
 
-            _uiState.update { state ->
-                state.copy(
-                    isRolling = false,
-                    rollingDisplayValues = emptyList(),
-                    currentResult = finalResult,
-                )
-            }
+                    if (_uiState.value.isSoundEnabled || _uiState.value.isHapticsEnabled) {
+                        feedbackManager?.playClickFeedback()
+                    }
 
-            // Feedback on final result
-            if (finalResult.isCriticalHit) {
-                feedbackManager?.playCriticalHitFeedback()
-            } else if (finalResult.isCriticalFail) {
-                feedbackManager?.playCriticalFailFeedback()
-            } else {
-                feedbackManager?.playRollFeedback()
+                    delay(stepDelay)
+                }
+
+                // Settle on final result
+                val rollValues = targetDiceType.rollMultiple(targetQuantity, random)
+                val finalResult =
+                    RollResult(
+                        diceType = targetDiceType,
+                        quantity = targetQuantity,
+                        rolls = rollValues,
+                        modifier = targetModifier,
+                        label = label,
+                    )
+
+                _uiState.update { state ->
+                    state.copy(
+                        isRolling = false,
+                        rollingDisplayValues = emptyList(),
+                        currentResult = finalResult,
+                    )
+                }
+
+                // Feedback on final result
+                if (finalResult.isCriticalHit) {
+                    feedbackManager?.playCriticalHitFeedback()
+                } else if (finalResult.isCriticalFail) {
+                    feedbackManager?.playCriticalFailFeedback()
+                } else {
+                    feedbackManager?.playRollFeedback()
+                }
             }
-        }
     }
 
     fun toggleFavorite(historyItemId: String) {
         _uiState.update { state ->
-            val updatedHistory = state.history.map { item ->
-                if (item.id == historyItemId) {
-                    item.copy(isFavorite = !item.isFavorite)
-                } else {
-                    item
+            val updatedHistory =
+                state.history.map { item ->
+                    if (item.id == historyItemId) {
+                        item.copy(isFavorite = !item.isFavorite)
+                    } else {
+                        item
+                    }
                 }
-            }
             state.copy(history = updatedHistory)
         }
     }

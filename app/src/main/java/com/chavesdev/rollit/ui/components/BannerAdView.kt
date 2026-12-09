@@ -22,37 +22,41 @@ import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
 @Composable
 fun BannerAdView(
     modifier: Modifier = Modifier,
-    adUnitId: String
+    adUnitId: String,
 ) {
     val context = LocalContext.current
     Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .wrapContentHeight(),
-        contentAlignment = Alignment.Center
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .wrapContentHeight(),
+        contentAlignment = Alignment.Center,
     ) {
         AndroidView(
             modifier = Modifier.fillMaxWidth(),
             factory = { ctx ->
                 AdView(ctx).apply {
                     val request = BannerAdRequest.Builder(adUnitId, AdSize.BANNER).build()
-                    loadAd(request, object : AdLoadCallback<BannerAd> {
-                        override fun onAdLoaded(ad: BannerAd) {
-                            val activity = ctx as? Activity ?: (context as? Activity)
-                            if (activity != null) {
-                                registerBannerAd(ad, activity)
+                    loadAd(
+                        request,
+                        object : AdLoadCallback<BannerAd> {
+                            override fun onAdLoaded(ad: BannerAd) {
+                                val activity = ctx as? Activity ?: (context as? Activity)
+                                if (activity != null) {
+                                    registerBannerAd(ad, activity)
+                                }
                             }
-                        }
 
-                        override fun onAdFailedToLoad(adError: LoadAdError) {
-                            // Handle failure if needed
-                        }
-                    })
+                            override fun onAdFailedToLoad(adError: LoadAdError) {
+                                // Handle failure if needed
+                            }
+                        },
+                    )
                 }
             },
             onRelease = { adView ->
                 adView.destroy()
-            }
+            },
         )
     }
 }

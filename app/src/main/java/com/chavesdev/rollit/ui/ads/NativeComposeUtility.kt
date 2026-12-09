@@ -138,7 +138,10 @@ fun NativeAdView(
  * @param content A composable function that defines the content of this native asset.
  */
 @Composable
-fun NativeAdAdvertiserView(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun NativeAdAdvertiserView(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     val nativeAdView = LocalNativeAdView.current ?: throw IllegalStateException("NativeAdView null")
     AndroidView(
         factory = { context -> ComposeView(context) },
@@ -158,7 +161,10 @@ fun NativeAdAdvertiserView(modifier: Modifier = Modifier, content: @Composable (
  * @param content A composable function that defines the content of this native asset.
  */
 @Composable
-fun NativeAdBodyView(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun NativeAdBodyView(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     val nativeAdView = LocalNativeAdView.current ?: throw IllegalStateException("NativeAdView null")
     AndroidView(
         factory = { context -> ComposeView(context) },
@@ -178,7 +184,10 @@ fun NativeAdBodyView(modifier: Modifier = Modifier, content: @Composable () -> U
  * @param content A composable function that defines the content of this native asset.
  */
 @Composable
-fun NativeAdCallToActionView(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun NativeAdCallToActionView(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     val nativeAdView = LocalNativeAdView.current ?: throw IllegalStateException("NativeAdView null")
     AndroidView(
         factory = { context -> ComposeView(context) },
@@ -219,7 +228,10 @@ fun NativeAdChoicesView(modifier: Modifier = Modifier) {
  * @param content A composable function that defines the content of this native asset.
  */
 @Composable
-fun NativeAdHeadlineView(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun NativeAdHeadlineView(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     val nativeAdView = LocalNativeAdView.current ?: throw IllegalStateException("NativeAdView null")
     AndroidView(
         factory = { context -> ComposeView(context) },
@@ -239,7 +251,10 @@ fun NativeAdHeadlineView(modifier: Modifier = Modifier, content: @Composable () 
  * @param content A composable function that defines the content of this native asset.
  */
 @Composable
-fun NativeAdIconView(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun NativeAdIconView(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     val nativeAdView = LocalNativeAdView.current ?: throw IllegalStateException("NativeAdView null")
     AndroidView(
         factory = { context -> ComposeView(context) },
@@ -259,7 +274,10 @@ fun NativeAdIconView(modifier: Modifier = Modifier, content: @Composable () -> U
  * @param scaleType The ImageView.ScaleType to apply to the image/media within the MediaView.
  */
 @Composable
-fun NativeAdMediaView(modifier: Modifier = Modifier, scaleType: ImageView.ScaleType? = null) {
+fun NativeAdMediaView(
+    modifier: Modifier = Modifier,
+    scaleType: ImageView.ScaleType? = null,
+) {
     val registerMediaView = LocalMediaViewRegister.current
     AndroidView(
         factory = { context -> MediaView(context) },
@@ -281,7 +299,10 @@ fun NativeAdMediaView(modifier: Modifier = Modifier, scaleType: ImageView.ScaleT
  * @param content A composable function that defines the content of this native asset.
  */
 @Composable
-fun NativeAdPriceView(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun NativeAdPriceView(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     val nativeAdView = LocalNativeAdView.current ?: throw IllegalStateException("NativeAdView null")
     AndroidView(
         factory = { context -> ComposeView(context) },
@@ -301,7 +322,10 @@ fun NativeAdPriceView(modifier: Modifier = Modifier, content: @Composable () -> 
  * @param content A composable function that defines the content of this native asset.
  */
 @Composable
-fun NativeAdStarRatingView(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun NativeAdStarRatingView(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     val nativeAdView = LocalNativeAdView.current ?: throw IllegalStateException("NativeAdView null")
     AndroidView(
         factory = { context -> ComposeView(context) },
@@ -321,7 +345,10 @@ fun NativeAdStarRatingView(modifier: Modifier = Modifier, content: @Composable (
  * @param content A composable function that defines the content of this native asset.
  */
 @Composable
-fun NativeAdStoreView(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun NativeAdStoreView(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     val nativeAdView = LocalNativeAdView.current ?: throw IllegalStateException("NativeAdView null")
     AndroidView(
         factory = { context -> ComposeView(context) },
@@ -388,7 +415,10 @@ fun NativeAdButton(
     }
 }
 
-private fun NativeAdView.register(nativeAd: NativeAd, mediaView: MediaView?) {
+private fun NativeAdView.register(
+    nativeAd: NativeAd,
+    mediaView: MediaView?,
+) {
     if (mediaView != null) {
         // Post the registration to ensure the MediaView has been measured (layout pass complete).
         // This prevents the "120x120" validator check from failing if the view is initially 0x0.

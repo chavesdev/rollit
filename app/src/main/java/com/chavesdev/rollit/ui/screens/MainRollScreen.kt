@@ -61,7 +61,7 @@ fun MainRollScreen(
     if (uiState.showVolunteerScreen) {
         VolunteerSupportScreen(
             onBackClick = { viewModel.showVolunteerScreen(false) },
-            modifier = modifier
+            modifier = modifier,
         )
     } else {
         MainRollScreenContent(
@@ -75,7 +75,7 @@ fun MainRollScreen(
             onSensitivityChange = viewModel::setShakeSensitivity,
             onUpdateClick = onUpdateClick,
             onUpdateDismiss = { viewModel.setUpdateAvailable(false) },
-            modifier = modifier
+            modifier = modifier,
         )
     }
 }
@@ -104,7 +104,7 @@ fun MainRollScreenContent(
     ShakeSensorEffect(
         isShakeEnabled = uiState.isShakeEnabled,
         sensitivity = uiState.shakeSensitivity,
-        onShake = onShakeRoll
+        onShake = onShakeRoll,
     )
 
     Scaffold(
@@ -115,10 +115,11 @@ fun MainRollScreenContent(
                 title = {
                     Text(
                         text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                        style =
+                            MaterialTheme.typography.titleLarge.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            ),
                     )
                 },
                 actions = {
@@ -127,41 +128,43 @@ fun MainRollScreenContent(
                         Icon(
                             imageVector = Icons.Default.VolunteerActivism,
                             contentDescription = "Support App",
-                            tint = MaterialTheme.colorScheme.onSurface
+                            tint = MaterialTheme.colorScheme.onSurface,
                         )
                     }
                     IconButton(onClick = { showSettingsSheet = true }) {
                         Icon(
                             imageVector = Icons.Default.Settings,
                             contentDescription = stringResource(R.string.settings),
-                            tint = MaterialTheme.colorScheme.onSurface
+                            tint = MaterialTheme.colorScheme.onSurface,
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent
-                )
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                    ),
             )
-        }
+        },
     ) { innerPadding ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.radialGradient(
-                        listOf(Color(0xFF0F172A), DeepNavyBackground),
-                        radius = 1200f
-                    )
-                )
-                .padding(innerPadding),
-            horizontalAlignment = Alignment.CenterHorizontally
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.radialGradient(
+                            listOf(Color(0xFF0F172A), DeepNavyBackground),
+                            radius = 1200f,
+                        ),
+                    ).padding(innerPadding),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             // Immersive Fullscreen Animated Dice View
             Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-                contentAlignment = Alignment.Center
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                contentAlignment = Alignment.Center,
             ) {
                 AnimatedDiceView(
                     diceType = uiState.selectedDiceType,
@@ -170,16 +173,17 @@ fun MainRollScreenContent(
                     rollingValues = uiState.rollingDisplayValues,
                     currentResult = uiState.currentResult,
                     onSwipeRoll = onSwipeRoll,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
 
             // Banner Ad at the bottom of the screen
             BannerAdView(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 8.dp),
-                adUnitId = stringResource(R.string.banner_home_bottom)
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp),
+                adUnitId = stringResource(R.string.banner_home_bottom),
             )
         }
 
@@ -194,7 +198,7 @@ fun MainRollScreenContent(
                 onSoundToggle = onSoundToggle,
                 onHapticsToggle = onHapticsToggle,
                 onSensitivityChange = onSensitivityChange,
-                onDismissRequest = { showSettingsSheet = false }
+                onDismissRequest = { showSettingsSheet = false },
             )
         }
 
@@ -202,7 +206,7 @@ fun MainRollScreenContent(
         if (uiState.isUpdateAvailable) {
             UpdateAvailableSheet(
                 onUpdateClick = onUpdateClick,
-                onDismissRequest = onUpdateDismiss
+                onDismissRequest = onUpdateDismiss,
             )
         }
     }
@@ -211,26 +215,29 @@ fun MainRollScreenContent(
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun MainRollScreenPreview() {
-    val sampleRoll = RollResult(
-        diceType = DiceType.D20,
-        quantity = 1,
-        rolls = listOf(20),
-        modifier = 3,
-        label = "Attack Roll"
-    )
-    val sampleState = RollUiState(
-        selectedDiceType = DiceType.D20,
-        quantity = 1,
-        modifier = 3,
-        currentResult = sampleRoll,
-        history = listOf(
-            DiceRollHistoryItem(
-                rollResult = sampleRoll,
-                presetName = "Attack Roll",
-                isFavorite = true
-            )
+    val sampleRoll =
+        RollResult(
+            diceType = DiceType.D20,
+            quantity = 1,
+            rolls = listOf(20),
+            modifier = 3,
+            label = "Attack Roll",
         )
-    )
+    val sampleState =
+        RollUiState(
+            selectedDiceType = DiceType.D20,
+            quantity = 1,
+            modifier = 3,
+            currentResult = sampleRoll,
+            history =
+                listOf(
+                    DiceRollHistoryItem(
+                        rollResult = sampleRoll,
+                        presetName = "Attack Roll",
+                        isFavorite = true,
+                    ),
+                ),
+        )
 
     RollitTheme {
         MainRollScreenContent(
@@ -243,7 +250,7 @@ fun MainRollScreenPreview() {
             onHapticsToggle = {},
             onSensitivityChange = {},
             onUpdateClick = {},
-            onUpdateDismiss = {}
+            onUpdateDismiss = {},
         )
     }
 }

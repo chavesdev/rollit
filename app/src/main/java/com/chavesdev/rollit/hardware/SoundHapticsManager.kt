@@ -14,17 +14,19 @@ import kotlin.random.Random
 /**
  * Manages low-latency synthesized audio effects and haptic feedback for dice rolls and UI interactions.
  */
-class SoundHapticsManager(context: Context) {
-
+class SoundHapticsManager(
+    context: Context,
+) {
     private val appContext = context.applicationContext
 
-    private val vibrator: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        val vibratorManager = appContext.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
-        vibratorManager?.defaultVibrator
-    } else {
-        @Suppress("DEPRECATION")
-        appContext.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
-    }
+    private val vibrator: Vibrator? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val vibratorManager = appContext.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
+            vibratorManager?.defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            appContext.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+        }
 
     var isSoundEnabled: Boolean = true
     var isHapticsEnabled: Boolean = true
@@ -160,33 +162,34 @@ class SoundHapticsManager(context: Context) {
         }
     }
 
-    private fun createAudioTrack(pcmData: ShortArray): AudioTrack? {
-        return try {
+    private fun createAudioTrack(pcmData: ShortArray): AudioTrack? =
+        try {
             val bufferSize = pcmData.size * 2
-            val track = AudioTrack.Builder()
-                .setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_GAME)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build(),
-                )
-                .setAudioFormat(
-                    AudioFormat.Builder()
-                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                        .setSampleRate(SAMPLE_RATE)
-                        .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                        .build(),
-                )
-                .setBufferSizeInBytes(bufferSize)
-                .setTransferMode(AudioTrack.MODE_STATIC)
-                .build()
+            val track =
+                AudioTrack
+                    .Builder()
+                    .setAudioAttributes(
+                        AudioAttributes
+                            .Builder()
+                            .setUsage(AudioAttributes.USAGE_GAME)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build(),
+                    ).setAudioFormat(
+                        AudioFormat
+                            .Builder()
+                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                            .setSampleRate(SAMPLE_RATE)
+                            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                            .build(),
+                    ).setBufferSizeInBytes(bufferSize)
+                    .setTransferMode(AudioTrack.MODE_STATIC)
+                    .build()
 
             track.write(pcmData, 0, pcmData.size)
             track
         } catch (_: Exception) {
             null
         }
-    }
 
     private fun generateClickPcm(): ShortArray {
         val durationMs = 12
@@ -197,7 +200,8 @@ class SoundHapticsManager(context: Context) {
             val decay = (1.0f - progress) * (1.0f - progress)
             val noise = (Random.nextFloat() * 2.0f - 1.0f) * 0.8f
             val tone = sin(2.0 * Math.PI * 1200.0 * i / SAMPLE_RATE).toFloat() * 0.2f
-            samples[i] = ((noise + tone) * decay * Short.MAX_VALUE).toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+            samples[i] =
+                ((noise + tone) * decay * Short.MAX_VALUE).toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
         }
         return samples
     }

@@ -20,7 +20,6 @@ import kotlin.random.Random
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RollViewModelTest {
-
     private val testDispatcher = UnconfinedTestDispatcher()
     private val fixedRandom = Random(12345)
     private lateinit var viewModel: RollViewModel
@@ -108,50 +107,53 @@ class RollViewModelTest {
     }
 
     @Test
-    fun triggerRoll_withCustomParameters_usesCustomParams() = runTest {
-        viewModel.triggerRoll(
-            trigger = RollTrigger.GESTURE_SWIPE,
-            customDiceType = DiceType.D100,
-            customQuantity = 3,
-            customModifier = -2,
-            label = "Percentile Check"
-        )
+    fun triggerRoll_withCustomParameters_usesCustomParams() =
+        runTest {
+            viewModel.triggerRoll(
+                trigger = RollTrigger.GESTURE_SWIPE,
+                customDiceType = DiceType.D100,
+                customQuantity = 3,
+                customModifier = -2,
+                label = "Percentile Check",
+            )
 
-        advanceUntilIdle()
+            advanceUntilIdle()
 
-        val state = viewModel.uiState.value
-        assertEquals(RollTrigger.GESTURE_SWIPE, state.lastTrigger)
+            val state = viewModel.uiState.value
+            assertEquals(RollTrigger.GESTURE_SWIPE, state.lastTrigger)
 
-        val result = state.currentResult
-        assertNotNull(result)
-        assertEquals(DiceType.D100, result?.diceType)
-        assertEquals(3, result?.quantity)
-        assertEquals(-2, result?.modifier)
-        assertEquals("Percentile Check", result?.label)
-    }
-
-    @Test
-    fun rollDice_completesAndSetsResult() = runTest {
-        viewModel.rollDice()
-        assertTrue(viewModel.uiState.value.isRolling)
-
-        advanceUntilIdle()
-
-        assertFalse(viewModel.uiState.value.isRolling)
-        assertNotNull(viewModel.uiState.value.currentResult)
-    }
+            val result = state.currentResult
+            assertNotNull(result)
+            assertEquals(DiceType.D100, result?.diceType)
+            assertEquals(3, result?.quantity)
+            assertEquals(-2, result?.modifier)
+            assertEquals("Percentile Check", result?.label)
+        }
 
     @Test
-    fun rollDice_ignoredIfAlreadyRolling() = runTest {
-        viewModel.rollDice()
-        assertTrue(viewModel.uiState.value.isRolling)
+    fun rollDice_completesAndSetsResult() =
+        runTest {
+            viewModel.rollDice()
+            assertTrue(viewModel.uiState.value.isRolling)
 
-        // Attempt a second roll while first is in progress
-        viewModel.rollDice()
+            advanceUntilIdle()
 
-        advanceUntilIdle()
+            assertFalse(viewModel.uiState.value.isRolling)
+            assertNotNull(viewModel.uiState.value.currentResult)
+        }
 
-        assertFalse(viewModel.uiState.value.isRolling)
-        assertNotNull(viewModel.uiState.value.currentResult)
-    }
+    @Test
+    fun rollDice_ignoredIfAlreadyRolling() =
+        runTest {
+            viewModel.rollDice()
+            assertTrue(viewModel.uiState.value.isRolling)
+
+            // Attempt a second roll while first is in progress
+            viewModel.rollDice()
+
+            advanceUntilIdle()
+
+            assertFalse(viewModel.uiState.value.isRolling)
+            assertNotNull(viewModel.uiState.value.currentResult)
+        }
 }
