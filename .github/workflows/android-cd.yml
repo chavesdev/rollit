@@ -53,6 +53,6 @@ jobs:
           packageName: com.chavesdev.rollit
           releaseFiles: app/build/outputs/bundle/release/*.aab
           track: production
-          userFraction: 1.0
+          userFraction: 0.6
           status: inProgress
-          whatsNewDirectory: whatsnew/
+#          whatsNewDirectory: whatsnew/
