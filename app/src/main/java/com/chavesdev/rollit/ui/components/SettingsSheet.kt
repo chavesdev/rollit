@@ -58,27 +58,29 @@ fun SettingsSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        modifier = modifier
+        modifier = modifier,
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 16.dp)
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
         ) {
             // Sheet Title
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Default.Settings,
                     contentDescription = stringResource(R.string.settings),
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = MaterialTheme.colorScheme.primary,
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
                     text = stringResource(R.string.dice_hardware_settings),
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+                    style =
+                        MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        ),
                 )
             }
 
@@ -90,35 +92,37 @@ fun SettingsSheet(
                 subtitle = stringResource(R.string.shake_to_roll_subtitle),
                 icon = Icons.Default.ScreenRotation,
                 checked = isShakeEnabled,
-                onCheckedChange = onShakeToggle
+                onCheckedChange = onShakeToggle,
             )
 
             // Shake Sensitivity Slider
             if (isShakeEnabled) {
                 Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
                     shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
                         ) {
                             Icon(
                                 imageVector = Icons.Default.GraphicEq,
                                 contentDescription = stringResource(R.string.sensitivity),
-                                tint = MaterialTheme.colorScheme.primary
+                                tint = MaterialTheme.colorScheme.primary,
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = stringResource(R.string.shake_sensitivity_format, shakeSensitivity),
-                                style = MaterialTheme.typography.bodyMedium.copy(
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
+                                style =
+                                    MaterialTheme.typography.bodyMedium.copy(
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    ),
                             )
                         }
 
@@ -129,7 +133,7 @@ fun SettingsSheet(
                             onValueChange = onSensitivityChange,
                             valueRange = 1.2f..4.5f,
                             steps = 10,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
                 }
@@ -143,7 +147,7 @@ fun SettingsSheet(
                 subtitle = stringResource(R.string.sound_effects_subtitle),
                 icon = Icons.AutoMirrored.Filled.VolumeUp,
                 checked = isSoundEnabled,
-                onCheckedChange = onSoundToggle
+                onCheckedChange = onSoundToggle,
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -154,7 +158,7 @@ fun SettingsSheet(
                 subtitle = stringResource(R.string.haptic_vibration_subtitle),
                 icon = Icons.Default.Vibration,
                 checked = isHapticsEnabled,
-                onCheckedChange = onHapticsToggle
+                onCheckedChange = onHapticsToggle,
             )
 
             Spacer(modifier = Modifier.height(32.dp))
@@ -171,15 +175,16 @@ private fun SettingSwitchRow(
     onCheckedChange: (Boolean) -> Unit,
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = title,
-            tint = MaterialTheme.colorScheme.primary
+            tint = MaterialTheme.colorScheme.primary,
         )
 
         Spacer(modifier = Modifier.width(16.dp))
@@ -187,16 +192,18 @@ private fun SettingSwitchRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                style =
+                    MaterialTheme.typography.bodyLarge.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    ),
             )
             Text(
                 text = subtitle,
-                style = MaterialTheme.typography.bodySmall.copy(
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                style =
+                    MaterialTheme.typography.bodySmall.copy(
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
             )
         }
 
@@ -204,7 +211,7 @@ private fun SettingSwitchRow(
 
         Switch(
             checked = checked,
-            onCheckedChange = onCheckedChange
+            onCheckedChange = onCheckedChange,
         )
     }
 }
@@ -220,7 +227,7 @@ fun SettingsSheetContentPreview() {
                 subtitle = "Shake device physically to trigger dice roll",
                 icon = Icons.Default.ScreenRotation,
                 checked = true,
-                onCheckedChange = {}
+                onCheckedChange = {},
             )
         }
     }

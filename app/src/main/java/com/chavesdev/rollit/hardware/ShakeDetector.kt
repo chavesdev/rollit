@@ -13,13 +13,12 @@ import kotlin.math.sqrt
 class ShakeDetector(
     private val sensorManager: SensorManager,
 ) : SensorEventListener {
-
     fun interface OnShakeListener {
         fun onShake()
     }
 
     constructor(context: Context) : this(
-        context.applicationContext.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        context.applicationContext.getSystemService(Context.SENSOR_SERVICE) as SensorManager,
     )
 
     private var listener: OnShakeListener? = null
@@ -56,11 +55,12 @@ class ShakeDetector(
         if (isListeningState) return true
 
         val accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) ?: return false
-        val registered = sensorManager.registerListener(
-            this,
-            accelerometer,
-            SensorManager.SENSOR_DELAY_UI
-        )
+        val registered =
+            sensorManager.registerListener(
+                this,
+                accelerometer,
+                SensorManager.SENSOR_DELAY_UI,
+            )
         isListeningState = registered
         return registered
     }
@@ -97,7 +97,10 @@ class ShakeDetector(
         }
     }
 
-    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
+    override fun onAccuracyChanged(
+        sensor: Sensor?,
+        accuracy: Int,
+    ) {
         // No-op
     }
 

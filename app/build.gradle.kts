@@ -1,8 +1,11 @@
+import org.jlleitschuh.gradle.ktlint.reporter.ReporterType
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.google.devtools.ksp)
     alias(libs.plugins.jetbrains.kotlin.plugin.serialization)
+    alias(libs.plugins.ktlint)
 }
 
 android {
@@ -27,13 +30,13 @@ android {
             isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
         }
 
         debug {
             isMinifyEnabled = false
-            isShrinkResources = true
+            isShrinkResources = false
             applicationIdSuffix = ".debug"
             isDebuggable = true
         }
@@ -44,6 +47,16 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+}
+
+ktlint {
+    android = true
+    ignoreFailures = false
+    reporters {
+        reporter(ReporterType.PLAIN)
+        reporter(ReporterType.CHECKSTYLE)
+        reporter(ReporterType.SARIF)
     }
 }
 
@@ -88,7 +101,6 @@ dependencies {
     implementation(libs.inapp.update)
     implementation(libs.inapp.update.ktx)
     implementation(libs.ads.mobile.sdk)
-
 
     testImplementation(libs.androidx.core)
     testImplementation(libs.androidx.junit)

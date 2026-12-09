@@ -8,7 +8,6 @@ import org.junit.Test
 import kotlin.math.sqrt
 
 class ShakeDetectorTest {
-
     @Test
     fun testShakeThresholdDefaults() {
         assertEquals(2.5f, ShakeDetector.DEFAULT_SHAKE_THRESHOLD_GRAVITY, 0.001f)

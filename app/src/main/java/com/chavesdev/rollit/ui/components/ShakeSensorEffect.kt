@@ -24,12 +24,13 @@ fun ShakeSensorEffect(
         if (!isShakeEnabled) {
             onDispose { }
         } else {
-            val shakeDetector = ShakeDetector(context).apply {
-                shakeThresholdGravity = sensitivity
-                setOnShakeListener {
-                    currentOnShake()
+            val shakeDetector =
+                ShakeDetector(context).apply {
+                    shakeThresholdGravity = sensitivity
+                    setOnShakeListener {
+                        currentOnShake()
+                    }
                 }
-            }
 
             shakeDetector.start()
 

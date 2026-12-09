@@ -71,40 +71,43 @@ fun VolunteerSupportScreen(
                 title = {
                     Text(
                         text = stringResource(R.string.volunteer_donation_title),
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.Bold
-                        )
+                        style =
+                            MaterialTheme.typography.titleLarge.copy(
+                                fontWeight = FontWeight.Bold,
+                            ),
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = "Back",
                         )
                     }
-                }
+                },
             )
-        }
+        },
     ) { innerPadding ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Spacer(modifier = Modifier.height(16.dp))
 
             // Text on top as requested
             Text(
                 text = stringResource(R.string.volunteer_donation_header),
-                style = MaterialTheme.typography.titleMedium.copy(
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center
-                ),
-                modifier = Modifier.padding(20.dp)
+                style =
+                    MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    ),
+                modifier = Modifier.padding(20.dp),
             )
 
             Spacer(modifier = Modifier.height(32.dp))
@@ -112,7 +115,7 @@ fun VolunteerSupportScreen(
             // Native Ad Container
             Box(
                 modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.Center,
             ) {
                 NativeAdLoader()
             }
@@ -138,7 +141,8 @@ fun NativeAdLoader() {
 
         val videoOptions: VideoOptions = VideoOptions.Builder().setStartMuted(startMuted).build()
         val adRequest =
-            NativeAdRequest.Builder(adUnitId, listOf(NativeAd.NativeAdType.NATIVE))
+            NativeAdRequest
+                .Builder(adUnitId, listOf(NativeAd.NativeAdType.NATIVE))
                 .setVideoOptions(videoOptions)
                 .build()
         val adCallback =
@@ -193,7 +197,8 @@ fun DisplayNativeAdView(ad: NativeAd) {
                 ad.icon?.let { icon ->
                     NativeAdIconView(Modifier.padding(5.dp)) {
                         // Convert the drawable to a bitmap for the `Image` composable.
-                        icon.drawable?.toBitmap()
+                        icon.drawable
+                            ?.toBitmap()
                             ?.let { Image(bitmap = it.asImageBitmap(), "Icon") }
                     }
                 }
@@ -210,13 +215,13 @@ fun DisplayNativeAdView(ad: NativeAd) {
             val mediaModifier =
                 if (ad.mediaContent.hasVideoContent) {
                     val aspectRatio = ad.mediaContent.aspectRatio
-                    Modifier.fillMaxWidth()
+                    Modifier
+                        .fillMaxWidth()
                         .let {
                             // Enforce the aspect ratio if it's available, otherwise default to a 16:9 ratio
                             // to ensure a valid size.
                             if (aspectRatio > 0) it.aspectRatio(aspectRatio) else it.aspectRatio(16f / 9f)
-                        }
-                        .heightIn(min = 120.dp) // Keep heightIn as a safeguard
+                        }.heightIn(min = 120.dp) // Keep heightIn as a safeguard
                         .padding(vertical = 5.dp)
                 } else {
                     Modifier.fillMaxWidth().padding(vertical = 5.dp)

@@ -5,8 +5,9 @@ import android.content.Context
 /**
  * Convenience wrapper class around [SoundHapticsManager] providing audio & haptics feedback.
  */
-class FeedbackManager(context: Context) {
-
+class FeedbackManager(
+    context: Context,
+) {
     private val soundHapticsManager = SoundHapticsManager(context)
 
     var isSoundEnabled: Boolean

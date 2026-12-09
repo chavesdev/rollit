@@ -44,7 +44,7 @@ fun UpdateAvailableSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        modifier = modifier
+        modifier = modifier,
     ) {
         UpdateAvailableSheetContent(onUpdateClick)
     }
@@ -53,23 +53,25 @@ fun UpdateAvailableSheet(
 @Composable
 fun UpdateAvailableSheetContent(onUpdateClick: () -> Unit) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 24.dp)
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 24.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 imageVector = Icons.Default.SystemUpdate,
                 contentDescription = stringResource(R.string.update_available),
-                tint = MaterialTheme.colorScheme.primary
+                tint = MaterialTheme.colorScheme.primary,
             )
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = stringResource(R.string.update_available),
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                style =
+                    MaterialTheme.typography.titleLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    ),
             )
         }
 
@@ -77,9 +79,10 @@ fun UpdateAvailableSheetContent(onUpdateClick: () -> Unit) {
 
         Text(
             text = stringResource(R.string.update_available_message),
-            style = MaterialTheme.typography.bodyMedium.copy(
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            style =
+                MaterialTheme.typography.bodyMedium.copy(
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
         )
 
         Spacer(modifier = Modifier.height(32.dp))
@@ -87,13 +90,14 @@ fun UpdateAvailableSheetContent(onUpdateClick: () -> Unit) {
         Button(
             onClick = onUpdateClick,
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp)
+            shape = RoundedCornerShape(16.dp),
         ) {
             Text(
                 text = stringResource(R.string.update_now),
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontWeight = FontWeight.Bold
-                )
+                style =
+                    MaterialTheme.typography.bodyLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                    ),
             )
         }
 
@@ -106,6 +110,6 @@ fun UpdateAvailableSheetContent(onUpdateClick: () -> Unit) {
 @Composable
 fun UpdateAvailableSheetPreview() {
     RollitTheme {
-        UpdateAvailableSheetContent() {}
+        UpdateAvailableSheetContent {}
     }
 }

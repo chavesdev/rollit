@@ -1,21 +1,19 @@
 package com.chavesdev.rollit.model
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
 
 class RollResultTest {
-
     @Test
     fun testTotalCalculation() {
-        val result = RollResult(
-            diceType = DiceType.D6,
-            quantity = 3,
-            rolls = listOf(3, 4, 5),
-            modifier = 2
-        )
+        val result =
+            RollResult(
+                diceType = DiceType.D6,
+                quantity = 3,
+                rolls = listOf(3, 4, 5),
+                modifier = 2,
+            )
 
         assertEquals(12, result.rawTotal)
         assertEquals(14, result.total)
@@ -25,12 +23,13 @@ class RollResultTest {
 
     @Test
     fun testNegativeModifierFormula() {
-        val result = RollResult(
-            diceType = DiceType.D20,
-            quantity = 1,
-            rolls = listOf(15),
-            modifier = -1
-        )
+        val result =
+            RollResult(
+                diceType = DiceType.D20,
+                quantity = 1,
+                rolls = listOf(15),
+                modifier = -1,
+            )
 
         assertEquals(14, result.total)
         assertEquals("1D20-1", result.formula)
@@ -39,13 +38,14 @@ class RollResultTest {
     @Test
     fun testFactoryCreate() {
         val random = Random(99)
-        val result = RollResult.create(
-            diceType = DiceType.D8,
-            quantity = 2,
-            modifier = 3,
-            label = "Longsword Damage",
-            random = random
-        )
+        val result =
+            RollResult.create(
+                diceType = DiceType.D8,
+                quantity = 2,
+                modifier = 3,
+                label = "Longsword Damage",
+                random = random,
+            )
 
         assertEquals(DiceType.D8, result.diceType)
         assertEquals(2, result.quantity)

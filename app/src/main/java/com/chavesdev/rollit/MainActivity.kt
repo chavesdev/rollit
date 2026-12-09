@@ -19,21 +19,20 @@ import com.chavesdev.rollit.ui.theme.RollitTheme
 import com.chavesdev.rollit.viewmodel.RollViewModel
 import com.google.android.libraries.ads.mobile.sdk.MobileAds
 import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import com.google.android.play.core.appupdate.AppUpdateInfo
 import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.appupdate.AppUpdateOptions
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.UpdateAvailability
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
-
     private val openAppUpdateLauncher =
         registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-            if(result.resultCode != RESULT_OK) {
+            if (result.resultCode != RESULT_OK) {
                 Log.e("Error on update app:", "${result.resultCode}")
             }
         }
@@ -51,7 +50,7 @@ class MainActivity : ComponentActivity() {
         CoroutineScope(Dispatchers.IO).launch {
             MobileAds.initialize(
                 applicationContext,
-                InitializationConfig.Builder(getString(R.string.app_add_id)).build()
+                InitializationConfig.Builder(getString(R.string.app_add_id)).build(),
             )
         }
 
@@ -61,20 +60,21 @@ class MainActivity : ComponentActivity() {
             RollitTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
+                    color = MaterialTheme.colorScheme.background,
                 ) {
-                    val viewModel: RollViewModel = viewModel(
-                        factory = object : ViewModelProvider.Factory {
-                            @Suppress("UNCHECKED_CAST")
-                            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                                return RollViewModel(feedbackManager = feedbackManager) as T
-                            }
-                        }
-                    )
+                    val viewModel: RollViewModel =
+                        viewModel(
+                            factory =
+                                object : ViewModelProvider.Factory {
+                                    @Suppress("UNCHECKED_CAST")
+                                    override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                                        RollViewModel(feedbackManager = feedbackManager) as T
+                                },
+                        )
                     rollViewModel = viewModel
                     MainRollScreen(
                         viewModel = viewModel,
-                        onUpdateClick = { updateApp() }
+                        onUpdateClick = { updateApp() },
                     )
                 }
             }
@@ -95,10 +95,10 @@ class MainActivity : ComponentActivity() {
 
         // Checks that the platform will allow the specified type of update.
         appUpdateInfoTask?.addOnSuccessListener { info ->
-            if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE
+            if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
                 // This example applies an immediate update. To apply a flexible update
                 // instead, pass in AppUpdateType.FLEXIBLE
-                && info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)
+                info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)
             ) {
                 appUpdateInfo = info
                 rollViewModel?.setUpdateAvailable(true)
@@ -111,7 +111,7 @@ class MainActivity : ComponentActivity() {
             appUpdateManager?.startUpdateFlowForResult(
                 appUpdateInfo,
                 openAppUpdateLauncher,
-                AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build()
+                AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build(),
             )
         }
     }

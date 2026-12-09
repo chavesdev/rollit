@@ -10,7 +10,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -33,7 +32,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,9 +40,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -60,9 +56,6 @@ import com.chavesdev.rollit.R
 import com.chavesdev.rollit.model.DiceType
 import com.chavesdev.rollit.model.RollResult
 import com.chavesdev.rollit.ui.theme.RollitTheme
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
 
 /**
  * Interactive Compose Animated 3D Dice Box supporting D4, D6, D8, D10, D12, D20, D100.
@@ -86,114 +79,121 @@ fun AnimatedDiceView(
     val rollRotationX by infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 350, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "rotationX"
+        animationSpec =
+            infiniteRepeatable(
+                animation = tween(durationMillis = 350, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+        label = "rotationX",
     )
 
     val rollRotationY by infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 280, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "rotationY"
+        animationSpec =
+            infiniteRepeatable(
+                animation = tween(durationMillis = 280, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+        label = "rotationY",
     )
 
     val bounceScale by infiniteTransition.animateFloat(
         initialValue = 0.88f,
         targetValue = 1.15f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 180, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "bounceScale"
+        animationSpec =
+            infiniteRepeatable(
+                animation = tween(durationMillis = 180, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse,
+            ),
+        label = "bounceScale",
     )
 
     val wobbleZ by infiniteTransition.animateFloat(
         initialValue = -15f,
         targetValue = 15f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 140, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "wobbleZ"
+        animationSpec =
+            infiniteRepeatable(
+                animation = tween(durationMillis = 140, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse,
+            ),
+        label = "wobbleZ",
     )
 
     val animatedScale by animateFloatAsState(
         targetValue = if (isRolling) bounceScale else 1.0f,
         animationSpec = spring(dampingRatio = 0.55f),
-        label = "idleScale"
+        label = "idleScale",
     )
 
     val targetRotationX = if (isRolling) rollRotationX else 0f
     val targetRotationY = if (isRolling) rollRotationY else 0f
     val targetRotationZ = if (isRolling) wobbleZ else 0f
 
-    val valuesToDisplay = remember(isRolling, rollingValues, currentResult, quantity, diceType) {
-        if (isRolling && rollingValues.isNotEmpty()) {
-            rollingValues
-        } else if (currentResult != null && currentResult.diceType == diceType && currentResult.quantity == quantity) {
-            currentResult.rolls
-        } else {
-            List(quantity) { diceType.sides }
+    val valuesToDisplay =
+        remember(isRolling, rollingValues, currentResult, quantity, diceType) {
+            if (isRolling && rollingValues.isNotEmpty()) {
+                rollingValues
+            } else if (currentResult != null && currentResult.diceType == diceType && currentResult.quantity == quantity) {
+                currentResult.rolls
+            } else {
+                List(quantity) { diceType.sides }
+            }
         }
-    }
 
     val isCritHit = !isRolling && currentResult != null && currentResult.isCriticalHit
     val isCritFail = !isRolling && currentResult != null && currentResult.isCriticalFail
 
     Box(
-        modifier = modifier
-            .fillMaxSize()
-            .pointerInput(isRolling) {
-                detectDragGestures { change, dragAmount ->
-                    if (!isRolling && (dragAmount.y.coerceAtLeast(0f) > 10f || dragAmount.x != 0f)) {
-                        change.consume()
-                        onSwipeRoll()
+        modifier =
+            modifier
+                .fillMaxSize()
+                .pointerInput(isRolling) {
+                    detectDragGestures { change, dragAmount ->
+                        if (!isRolling && (dragAmount.y.coerceAtLeast(0f) > 10f || dragAmount.x != 0f)) {
+                            change.consume()
+                            onSwipeRoll()
+                        }
                     }
-                }
-            }
-            .pointerInput(isRolling) {
-                detectTapGestures {
-                    if (!isRolling) {
-                        onSwipeRoll()
+                }.pointerInput(isRolling) {
+                    detectTapGestures {
+                        if (!isRolling) {
+                            onSwipeRoll()
+                        }
                     }
-                }
-            },
-        contentAlignment = Alignment.Center
+                },
+        contentAlignment = Alignment.Center,
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.Center,
         ) {
             // Immersive Fullscreen Prominent 3D Dice Display
             Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 12.dp)
-                    .graphicsLayer {
-                        scaleX = animatedScale
-                        scaleY = animatedScale
-                        rotationX = targetRotationX
-                        rotationY = targetRotationY
-                        rotationZ = targetRotationZ
-                        cameraDistance = 12f * density
-                    },
-                contentAlignment = Alignment.Center
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 12.dp)
+                        .graphicsLayer {
+                            scaleX = animatedScale
+                            scaleY = animatedScale
+                            rotationX = targetRotationX
+                            rotationY = targetRotationY
+                            rotationZ = targetRotationZ
+                            cameraDistance = 12f * density
+                        },
+                contentAlignment = Alignment.Center,
             ) {
                 SingleDieView(
                     diceType = diceType,
                     value = valuesToDisplay.firstOrNull() ?: diceType.sides,
                     isCritHit = isCritHit,
                     isCritFail = isCritFail,
-                    size = 180.dp
+                    size = 180.dp,
                 )
             }
 
@@ -204,43 +204,45 @@ fun AnimatedDiceView(
                 shape = RoundedCornerShape(24.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f),
                 shadowElevation = 8.dp,
-                modifier = Modifier.padding(horizontal = 24.dp)
+                modifier = Modifier.padding(horizontal = 24.dp),
             ) {
                 Column(
                     modifier = Modifier.padding(vertical = 16.dp, horizontal = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     when {
                         isRolling -> {
                             Text(
                                 text = stringResource(R.string.rolling),
-                                style = MaterialTheme.typography.titleLarge.copy(
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    letterSpacing = 1.5.sp
-                                )
+                                style =
+                                    MaterialTheme.typography.titleLarge.copy(
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        letterSpacing = 1.5.sp,
+                                    ),
                             )
                         }
 
                         currentResult == null && !isRolling -> {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center
+                                horizontalArrangement = Arrangement.Center,
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.TouchApp,
                                     contentDescription = stringResource(R.string.swipe_or_tap_to_roll),
                                     tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(22.dp)
+                                    modifier = Modifier.size(22.dp),
                                 )
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Text(
                                     text = stringResource(R.string.roll_instructions),
-                                    style = MaterialTheme.typography.bodyMedium.copy(
-                                        fontWeight = FontWeight.Medium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        textAlign = TextAlign.Center
-                                    )
+                                    style =
+                                        MaterialTheme.typography.bodyMedium.copy(
+                                            fontWeight = FontWeight.Medium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            textAlign = TextAlign.Center,
+                                        ),
                                 )
                             }
                         }
@@ -249,25 +251,28 @@ fun AnimatedDiceView(
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.Center
+                                    horizontalArrangement = Arrangement.Center,
                                 ) {
                                     Text(
                                         text = stringResource(R.string.total_label),
-                                        style = MaterialTheme.typography.titleMedium.copy(
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            fontWeight = FontWeight.Bold
-                                        )
+                                        style =
+                                            MaterialTheme.typography.titleMedium.copy(
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                fontWeight = FontWeight.Bold,
+                                            ),
                                     )
                                     Text(
                                         text = "${currentResult.total}",
-                                        style = MaterialTheme.typography.displayMedium.copy(
-                                            fontWeight = FontWeight.Black,
-                                            color = when {
-                                                isCritHit -> Color(0xFFFFD700)
-                                                isCritFail -> MaterialTheme.colorScheme.error
-                                                else -> MaterialTheme.colorScheme.primary
-                                            }
-                                        )
+                                        style =
+                                            MaterialTheme.typography.displayMedium.copy(
+                                                fontWeight = FontWeight.Black,
+                                                color =
+                                                    when {
+                                                        isCritHit -> Color(0xFFFFD700)
+                                                        isCritFail -> MaterialTheme.colorScheme.error
+                                                        else -> MaterialTheme.colorScheme.primary
+                                                    },
+                                            ),
                                     )
                                 }
                             }
@@ -297,29 +302,32 @@ fun SingleDieView(
     val critHitColor = Color(0xFF3D8C31) // Gold
     val critFailColor = MaterialTheme.colorScheme.error
 
-    val dieBgColor = when {
-        isCritHit -> critHitColor
-        isCritFail -> critFailColor
-        else -> primaryColor
-    }
+    val dieBgColor =
+        when {
+            isCritHit -> critHitColor
+            isCritFail -> critFailColor
+            else -> primaryColor
+        }
 
-    val textColor = when {
-        isCritHit -> Color(0xFF1E1E1E)
-        isCritFail -> Color.White
-        else -> MaterialTheme.colorScheme.onPrimary
-    }
+    val textColor =
+        when {
+            isCritHit -> Color(0xFF1E1E1E)
+            isCritFail -> Color.White
+            else -> MaterialTheme.colorScheme.onPrimary
+        }
 
     Box(
-        modifier = modifier
-            .size(size)
-            .shadow(16.dp, RoundedCornerShape(24.dp)),
-        contentAlignment = Alignment.Center
+        modifier =
+            modifier
+                .size(size)
+                .shadow(16.dp, RoundedCornerShape(24.dp)),
+        contentAlignment = Alignment.Center,
     ) {
         Canvas(modifier = Modifier.size(size)) {
             drawD6Die(
                 value = value,
                 dieBgColor = dieBgColor,
-                pipColor = textColor
+                pipColor = textColor,
             )
         }
     }
@@ -340,7 +348,7 @@ private fun DrawScope.drawD6Die(
     drawRoundRect(
         color = dieBgColor,
         size = Size(sizePx, sizePx),
-        cornerRadius = CornerRadius(cornerRadiusPx, cornerRadiusPx)
+        cornerRadius = CornerRadius(cornerRadiusPx, cornerRadiusPx),
     )
 
     // Draw inner border highlight
@@ -348,7 +356,7 @@ private fun DrawScope.drawD6Die(
         color = pipColor.copy(alpha = 0.25f),
         size = Size(sizePx, sizePx),
         cornerRadius = CornerRadius(cornerRadiusPx, cornerRadiusPx),
-        style = Stroke(width = sizePx * 0.03f)
+        style = Stroke(width = sizePx * 0.03f),
     )
 
     // Pip dimensions
@@ -360,58 +368,65 @@ private fun DrawScope.drawD6Die(
     val top = sizePx * 0.26f
     val bottom = sizePx * 0.74f
 
-    val pipPositions = when (value.coerceIn(1, 6)) {
-        1 -> listOf(Offset(cx, cy))
-        2 -> listOf(Offset(top, right), Offset(bottom, left))
-        3 -> listOf(Offset(top, right), Offset(cx, cy), Offset(bottom, left))
-        4 -> listOf(
-            Offset(left, top),
-            Offset(right, top),
-            Offset(left, bottom),
-            Offset(right, bottom)
-        )
+    val pipPositions =
+        when (value.coerceIn(1, 6)) {
+            1 -> listOf(Offset(cx, cy))
+            2 -> listOf(Offset(top, right), Offset(bottom, left))
+            3 -> listOf(Offset(top, right), Offset(cx, cy), Offset(bottom, left))
+            4 ->
+                listOf(
+                    Offset(left, top),
+                    Offset(right, top),
+                    Offset(left, bottom),
+                    Offset(right, bottom),
+                )
 
-        5 -> listOf(
-            Offset(left, top),
-            Offset(right, top),
-            Offset(cx, cy),
-            Offset(left, bottom),
-            Offset(right, bottom)
-        )
+            5 ->
+                listOf(
+                    Offset(left, top),
+                    Offset(right, top),
+                    Offset(cx, cy),
+                    Offset(left, bottom),
+                    Offset(right, bottom),
+                )
 
-        6 -> listOf(
-            Offset(left, top), Offset(right, top),
-            Offset(left, cy), Offset(right, cy),
-            Offset(left, bottom), Offset(right, bottom)
-        )
+            6 ->
+                listOf(
+                    Offset(left, top),
+                    Offset(right, top),
+                    Offset(left, cy),
+                    Offset(right, cy),
+                    Offset(left, bottom),
+                    Offset(right, bottom),
+                )
 
-        else -> listOf(Offset(cx, cy))
-    }
+            else -> listOf(Offset(cx, cy))
+        }
 
     pipPositions.forEach { position ->
         // Pip inner gem glow
         drawCircle(
             color = pipColor,
             radius = pipRadius,
-            center = position
+            center = position,
         )
         // Pip specular highlight
         drawCircle(
             color = Color.White.copy(alpha = 0.6f),
             radius = pipRadius * 0.35f,
-            center = Offset(position.x - pipRadius * 0.3f, position.y - pipRadius * 0.3f)
+            center = Offset(position.x - pipRadius * 0.3f, position.y - pipRadius * 0.3f),
         )
     }
 }
 
-/**
- * Draws elevated 3D polyhedral dice emblem appearance with metallic/gem gradients and facet lines.
- */
-//private fun DrawScope.drawEnhanced3DPolyhedralDie(
+//
+// Draws elevated 3D polyhedral dice emblem appearance with metallic/gem gradients and facet lines.
+//
+// private fun DrawScope.drawEnhanced3DPolyhedralDie(
 //    diceType: DiceType,
 //    dieBgColor: Color,
 //    strokeColor: Color,
-//) {
+// ) {
 //    val sizePx = size.width
 //    val center = Offset(sizePx / 2f, sizePx / 2f)
 //    val radius = sizePx * 0.46f
@@ -564,7 +579,7 @@ private fun DrawScope.drawD6Die(
 //            drawCircle(brush = gemGradient, radius = radius, center = center)
 //        }
 //    }
-//}
+// }
 
 @Preview(showBackground = true)
 @Composable
@@ -576,7 +591,7 @@ fun AnimatedDiceViewPreview() {
             isRolling = false,
             rollingValues = emptyList(),
             currentResult = null,
-            onSwipeRoll = {}
+            onSwipeRoll = {},
         )
     }
 }
@@ -590,13 +605,14 @@ fun AnimatedDiceView1Preview() {
             quantity = 1,
             isRolling = false,
             rollingValues = emptyList(),
-            currentResult = RollResult(
-                diceType = DiceType.D6,
-                quantity = 1,
-                rolls = listOf(1),
-                modifier = 0
-            ),
-            onSwipeRoll = {}
+            currentResult =
+                RollResult(
+                    diceType = DiceType.D6,
+                    quantity = 1,
+                    rolls = listOf(1),
+                    modifier = 0,
+                ),
+            onSwipeRoll = {},
         )
     }
 }
@@ -610,13 +626,14 @@ fun AnimatedDiceView2Preview() {
             quantity = 1,
             isRolling = false,
             rollingValues = emptyList(),
-            currentResult = RollResult(
-                diceType = DiceType.D6,
-                quantity = 1,
-                rolls = listOf(2),
-                modifier = 0
-            ),
-            onSwipeRoll = {}
+            currentResult =
+                RollResult(
+                    diceType = DiceType.D6,
+                    quantity = 1,
+                    rolls = listOf(2),
+                    modifier = 0,
+                ),
+            onSwipeRoll = {},
         )
     }
 }
@@ -630,13 +647,14 @@ fun AnimatedDiceView3Preview() {
             quantity = 1,
             isRolling = false,
             rollingValues = emptyList(),
-            currentResult = RollResult(
-                diceType = DiceType.D6,
-                quantity = 1,
-                rolls = listOf(3),
-                modifier = 0
-            ),
-            onSwipeRoll = {}
+            currentResult =
+                RollResult(
+                    diceType = DiceType.D6,
+                    quantity = 1,
+                    rolls = listOf(3),
+                    modifier = 0,
+                ),
+            onSwipeRoll = {},
         )
     }
 }
@@ -650,13 +668,14 @@ fun AnimatedDiceView4Preview() {
             quantity = 1,
             isRolling = false,
             rollingValues = emptyList(),
-            currentResult = RollResult(
-                diceType = DiceType.D6,
-                quantity = 1,
-                rolls = listOf(4),
-                modifier = 0
-            ),
-            onSwipeRoll = {}
+            currentResult =
+                RollResult(
+                    diceType = DiceType.D6,
+                    quantity = 1,
+                    rolls = listOf(4),
+                    modifier = 0,
+                ),
+            onSwipeRoll = {},
         )
     }
 }
@@ -670,13 +689,14 @@ fun AnimatedDiceView5Preview() {
             quantity = 1,
             isRolling = false,
             rollingValues = emptyList(),
-            currentResult = RollResult(
-                diceType = DiceType.D6,
-                quantity = 1,
-                rolls = listOf(5),
-                modifier = 0
-            ),
-            onSwipeRoll = {}
+            currentResult =
+                RollResult(
+                    diceType = DiceType.D6,
+                    quantity = 1,
+                    rolls = listOf(5),
+                    modifier = 0,
+                ),
+            onSwipeRoll = {},
         )
     }
 }
@@ -690,13 +710,14 @@ fun AnimatedDiceView6Preview() {
             quantity = 1,
             isRolling = false,
             rollingValues = emptyList(),
-            currentResult = RollResult(
-                diceType = DiceType.D6,
-                quantity = 1,
-                rolls = listOf(6),
-                modifier = 0
-            ),
-            onSwipeRoll = {}
+            currentResult =
+                RollResult(
+                    diceType = DiceType.D6,
+                    quantity = 1,
+                    rolls = listOf(6),
+                    modifier = 0,
+                ),
+            onSwipeRoll = {},
         )
     }
 }
