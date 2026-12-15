@@ -22,5 +22,5 @@ data class RollUiState(
     val lastTrigger: RollTrigger? = null,
     val isUpdateAvailable: Boolean = false,
     val showVolunteerScreen: Boolean = false,
-    val shouldShowVolunteerButton: Boolean = false
+    val shouldShowVolunteerButton: Boolean = false,
 )

@@ -77,7 +77,6 @@ fun MainRollScreen(
         val adRequest =
             NativeAdRequest
                 .Builder(adUnitId, listOf(NativeAd.NativeAdType.NATIVE))
-                //.setVideoOptions(videoOptions)
                 .build()
 
         val adCallback =
@@ -173,7 +172,7 @@ fun MainRollScreenContent(
                 },
                 actions = {
                     // Volunteer Activism Icon beside the settings icon
-                    if(uiState.shouldShowVolunteerButton) {
+                    if (uiState.shouldShowVolunteerButton) {
                         IconButton(onClick = onVolunteerClick) {
                             Icon(
                                 imageVector = Icons.Default.VolunteerActivism,
