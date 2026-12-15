@@ -1,5 +1,6 @@
 package com.chavesdev.rollit.ui.screens
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +48,13 @@ import com.chavesdev.rollit.ui.theme.RollitTheme
 import com.chavesdev.rollit.viewmodel.RollTrigger
 import com.chavesdev.rollit.viewmodel.RollUiState
 import com.chavesdev.rollit.viewmodel.RollViewModel
+import com.google.android.gms.ads.nativead.NativeAdOptions
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
+import com.google.android.libraries.ads.mobile.sdk.common.VideoOptions
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoader
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoaderCallback
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdRequest
 
 /**
  * Main Roll Screen composable bound to [RollViewModel].
@@ -58,8 +67,47 @@ fun MainRollScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    var nativeAdState by remember { mutableStateOf<NativeAd?>(null) }
+    var nativeAdIsDisposed by remember { mutableStateOf(false) }
+    val adUnitId = stringResource(R.string.native_add_id)
+
+    DisposableEffect(Unit) {
+        val videoOptions = VideoOptions.Builder().setStartMuted(true).build()
+        val nativeAdOptions = NativeAdOptions.Builder().setMediaAspectRatio(NativeAd.NativeMediaAspectRatio.PORTRAIT.ordinal).build()
+        val adRequest =
+            NativeAdRequest
+                .Builder(adUnitId, listOf(NativeAd.NativeAdType.NATIVE))
+                .build()
+
+        val adCallback =
+            object : NativeAdLoaderCallback {
+                override fun onNativeAdLoaded(nativeAd: NativeAd) {
+                    Log.d("MainRollScreen", "Native ad loaded successfully.")
+                    if (!nativeAdIsDisposed) {
+                        nativeAdState = nativeAd
+                        viewModel.showVolunteerButton()
+                    } else {
+                        nativeAd.destroy()
+                    }
+                }
+
+                override fun onAdFailedToLoad(adError: LoadAdError) {
+                    Log.e("MainRollScreen", "Native ad failed to load: $adError")
+                }
+            }
+
+        NativeAdLoader.load(adRequest, adCallback)
+
+        onDispose {
+            nativeAdIsDisposed = true
+            nativeAdState?.destroy()
+            nativeAdState = null
+        }
+    }
+
     if (uiState.showVolunteerScreen) {
         VolunteerSupportScreen(
+            nativeAd = nativeAdState,
             onBackClick = { viewModel.showVolunteerScreen(false) },
             modifier = modifier,
         )
@@ -124,12 +172,14 @@ fun MainRollScreenContent(
                 },
                 actions = {
                     // Volunteer Activism Icon beside the settings icon
-                    IconButton(onClick = onVolunteerClick) {
-                        Icon(
-                            imageVector = Icons.Default.VolunteerActivism,
-                            contentDescription = "Support App",
-                            tint = MaterialTheme.colorScheme.onSurface,
-                        )
+                    if (uiState.shouldShowVolunteerButton) {
+                        IconButton(onClick = onVolunteerClick) {
+                            Icon(
+                                imageVector = Icons.Default.VolunteerActivism,
+                                contentDescription = "Support App",
+                                tint = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
                     }
                     IconButton(onClick = { showSettingsSheet = true }) {
                         Icon(

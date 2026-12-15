@@ -204,6 +204,10 @@ class RollViewModel(
         _uiState.update { it.copy(showVolunteerScreen = show) }
     }
 
+    fun showVolunteerButton() {
+        _uiState.update { it.copy(shouldShowVolunteerButton = true) }
+    }
+
     companion object {
         const val MIN_QUANTITY = 1
         const val MAX_QUANTITY = 10
