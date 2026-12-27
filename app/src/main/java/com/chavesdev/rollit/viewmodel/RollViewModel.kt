@@ -35,8 +35,23 @@ class RollViewModel(
         }
     }
 
+    /**
+     * Switches to [diceType], dropping any roll in progress and the last result, since both belong
+     * to the previous die.
+     */
     fun selectDiceType(diceType: DiceType) {
+        if (diceType == _uiState.value.selectedDiceType) return
+
+        resetRoll()
         _uiState.update { it.copy(selectedDiceType = diceType) }
+    }
+
+    /**
+     * Turns RPG mode on or off. Leaving it goes back to the default die.
+     */
+    fun setRpgMode(enabled: Boolean) {
+        _uiState.update { it.copy(isRpgMode = enabled) }
+        if (!enabled) selectDiceType(DEFAULT_DICE_TYPE)
     }
 
     fun setQuantity(quantity: Int) {
@@ -209,6 +224,7 @@ class RollViewModel(
     }
 
     companion object {
+        val DEFAULT_DICE_TYPE = DiceType.D6
         const val MIN_QUANTITY = 1
         const val MAX_QUANTITY = 10
         const val MIN_MODIFIER = -10

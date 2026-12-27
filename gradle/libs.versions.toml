@@ -46,6 +46,8 @@ inAppUpdate = "2.1.0"
 playServicesAds = "25.5.0"
 adsMobileSdk = "1.7.0"
 ktLintVersion = "15.0.0"
+# Last SceneView release built with Kotlin 2.3; 4.19.0+ needs Kotlin 2.3 or newer in this project.
+sceneview = "4.18.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -100,6 +102,7 @@ material = { group = "com.google.android.material", name = "material", version.r
 inapp-update = { group = "com.google.android.play", name = "app-update", version.ref = "inAppUpdate"}
 inapp-update-ktx = { group = "com.google.android.play", name = "app-update-ktx", version.ref = "inAppUpdate"}
 ads-mobile-sdk = { group = "com.google.android.libraries.ads.mobile.sdk", name = "ads-mobile-sdk", version.ref = "adsMobileSdk"}
+sceneview = { group = "io.github.sceneview", name = "sceneview", version.ref = "sceneview" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

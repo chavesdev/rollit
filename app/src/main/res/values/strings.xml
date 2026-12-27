@@ -6,6 +6,8 @@
     <string name="swipe_or_tap_to_roll">Swipe or tap to roll</string>
     <string name="roll_instructions">Swipe, tap dice or shake your phone to roll</string>
     <string name="total_label">Total: </string>
+    <string name="rpg_mode">RPG mode</string>
+    <string name="choose_die">Choose a die</string>
     <string name="quantity">Quantity</string>
     <string name="decrease_format">Decrease %1$s</string>
     <string name="increase_format">Increase %1$s</string>

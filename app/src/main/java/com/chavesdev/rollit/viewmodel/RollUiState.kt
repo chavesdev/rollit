@@ -9,6 +9,7 @@ import com.chavesdev.rollit.model.RollResult
  */
 data class RollUiState(
     val selectedDiceType: DiceType = DiceType.D6,
+    val isRpgMode: Boolean = false,
     val quantity: Int = 1,
     val modifier: Int = 0,
     val isRolling: Boolean = false,
