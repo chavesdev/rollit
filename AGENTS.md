@@ -2,7 +2,7 @@
 
 > Leia este arquivo antes de explorar o código. Ele diz o que existe, onde fica e o que não é óbvio.
 > **Retrato de:** 27/12/2026, branch `main`, commit `04dfc11` (dado 3D e modo RPG já incluídos, ainda com a versão 1.0.330 no Gradle).
-> **Base:** leitura do código. Nada foi compilado nem executado para escrever isto.
+> **Base:** leitura do código. Depois do retrato, a branch `bugfix/problems` corrigiu os pontos da antiga seção 9 (som, chacoalhar, voltar, textos).
 
 ## 1. Como usar este arquivo
 
@@ -32,7 +32,7 @@ Código em `app/src/main/java/com/chavesdev/rollit/`. Os caminhos da seção 4 p
 
 | Arquivo | Papel |
 |---|---|
-| `MainActivity.kt` | Inicializa o AdMob, cria `FeedbackManager` e `RollViewModel` (factory manual), checa atualização in-app |
+| `MainActivity.kt` | Inicializa o AdMob, cria o `RollViewModel` com seu `FeedbackManager` (factory manual), checa atualização in-app |
 | `model/DiceType.kt` | Enum D4, D6, D8, D10, D12, D20, D100; `roll`, `rollMultiple`, `fromSides` |
 | `model/RollResult.kt` | Resultado: `rolls`, `modifier`, `total`, `isCriticalHit`, `isCriticalFail`, `formula` |
 | `model/DiceRollHistoryItem.kt` | Item de histórico (ver seção 8) |
@@ -41,7 +41,8 @@ Código em `app/src/main/java/com/chavesdev/rollit/`. Os caminhos da seção 4 p
 | `viewmodel/RollTrigger.kt` | `GESTURE_SWIPE`, `DEVICE_SHAKE` |
 | `hardware/ShakeDetector.kt` | Acelerômetro; padrão 2,5 g e intervalo mínimo de 500 ms |
 | `hardware/SoundHapticsManager.kt` | Sons sintetizados em PCM (`AudioTrack`, sem arquivos de áudio) e vibração |
-| `hardware/FeedbackManager.kt` | Fachada fina sobre o anterior |
+| `hardware/DiceFeedback.kt` | Interface de som e vibração que o ViewModel usa; permite testes sem Android |
+| `hardware/FeedbackManager.kt` | Implementa `DiceFeedback` sobre o `SoundHapticsManager` |
 | `ui/screens/MainRollScreen.kt` | Tela principal, carga do anúncio nativo; `MainRollScreenContent` é a parte sem estado |
 | `ui/screens/VolunteerSupportScreen.kt` | Tela "apoie o app" com o anúncio nativo |
 | `ui/components/3DAnimatedDiceView.kt` | **Dado em uso.** Composable `AnimatedDiceView3D` |
@@ -60,17 +61,19 @@ Modelos: `app/src/main/assets/models/{d4,d6,d8,d10,d12,d20,d100}.glb`, 1,25 MB n
 ## 5. Fluxo de uma rolagem
 
 1. Toque ou arrasto chama `triggerRoll`; chacoalhar chama `rollDice(DEVICE_SHAKE)`. O arrasto vale na horizontal ou para baixo.
-2. Se `isRolling` já for verdadeiro, o ViewModel ignora o pedido.
+2. Se `isRolling` ou `isSettling` for verdadeiro, o ViewModel ignora o pedido.
 3. São 6 passos em 600 ms, com clique sonoro e vibração em cada um.
 4. O resultado final é sorteado **no ViewModel**. O 3D só o exibe; não há física decidindo o número.
-5. O ViewModel publica `currentResult` e toca o som final (normal, acerto ou falha crítica).
-6. A UI desacelera o dado por mais 700 ms (`SETTLE_DURATION_MS`) e só então mostra o total.
+5. O ViewModel publica `currentResult` com `isSettling = true`, e a UI desacelera o dado por 700 ms (`RollViewModel.SETTLE_DURATION_MS`).
+6. O ViewModel desliga `isSettling` e toca o som final (normal, acerto ou falha crítica); a UI mostra o total.
+
+O `FeedbackManager` pertence ao ViewModel e só é liberado em `onCleared`, por isso sobrevive à rotação da tela.
 
 Crítico: todos os dados no valor máximo (acerto) ou todos em 1 (falha).
 
 **Modo RPG:** o botão na barra superior mostra o `RpgDicePanel`. Ao sair do modo, volta para D6. Trocar de dado cancela a rolagem e limpa o resultado.
 
-**Navegação:** não há biblioteca em uso. `uiState.showVolunteerScreen` alterna entre as duas telas.
+**Navegação:** não há biblioteca em uso. `uiState.showVolunteerScreen` alterna entre as duas telas. O voltar do sistema sempre fecha a tela de apoio, mesmo com o X ainda bloqueado.
 
 ## 6. Dado 3D: regras a preservar
 
@@ -119,19 +122,14 @@ Comandos, na raiz do repositório:
 
 ## 9. Pontos de atenção (vistos na leitura, não testados)
 
-1. **Som pode sumir após girar a tela.** `onDestroy` libera o `FeedbackManager`, mas o ViewModel sobrevive e continua com a instância liberada; as exceções do `AudioTrack` são engolidas.
-2. **Som final adiantado.** Toca quando o ViewModel sorteia, uns 700 ms antes de o dado parar.
-3. **Chacoalhar durante a parada do dado** pode iniciar outra rolagem: a UI bloqueia só os gestos, e `isRolling` já é falso.
-4. **Voltar do sistema na tela de apoio:** não há `BackHandler`, então deve sair do app em vez de voltar ao dado.
-5. `MainRollScreen` importa `com.google.android.gms.ads...NativeAdOptions`, de uma biblioteca não declarada no módulo, e cria `videoOptions` e `nativeAdOptions` sem usá-los.
-6. Em aparelho em português, o debug deve aparecer como `Rollit`, pois `values-pt` redefine `app_name`.
-7. Textos fixos no código: "Support App", "Close", "Rated". Erro em `values-pt`: "Vibração Hápica" (o certo é "Háptica").
+1. **X da tela de apoio pode não liberar:** com anúncio em vídeo, ele só é habilitado 3 s depois de o vídeo começar. Se o vídeo não começar, resta o voltar do sistema.
+2. O anúncio nativo é pedido sem preferência de proporção. Para preferir retrato, use `setMediaAspectRatio` no `NativeAdRequest.Builder`.
 
 ## 10. Onde mexer
 
 | Quero... | Arquivos |
 |---|---|
-| Mudar regra ou duração da rolagem | `RollViewModel.kt` (`ANIMATION_*`), `SETTLE_DURATION_MS` no 3D |
+| Mudar regra ou duração da rolagem | `RollViewModel.kt` (`ANIMATION_*`, `SETTLE_DURATION_MS`) |
 | Mudar visual, câmera ou cor do dado | `3DAnimatedDiceView.kt` |
 | Adicionar um tipo de dado | `DiceType`, `DieModel`, `diceFor`, novo GLB, `DiceTypeTest` |
 | Mostrar vários dados | `AnimatedDiceView3D` e `diceFor`; ligar `DiceConfigPanel` à tela |
@@ -146,8 +144,8 @@ Comandos, na raiz do repositório:
 
 - ktlint bloqueia o CI: vírgula final permitida, `@Composable` pode começar com maiúscula.
 - Telas separam a versão ligada ao ViewModel da versão sem estado, com `@Preview`.
-- Código e KDoc em inglês; todo texto novo de UI vai para os dois `strings.xml`.
-- `RollViewModel` recebe `Random` e `FeedbackManager?` no construtor, o que permite testes determinísticos sem Android.
+- Código e KDoc em inglês; todo texto novo de UI vai para os dois `strings.xml`. `app_name` não é traduzido, para o debug aparecer como `DD-Rollit` em qualquer idioma.
+- `RollViewModel` recebe `Random` e `DiceFeedback?` no construtor, o que permite testes determinísticos sem Android.
 - Há testes unitários de `RollViewModel`, `DiceType`, `RollResult`, `DiceRollHistoryItem` e `ShakeDetector` (este só confere constantes e a conta). Não há testes da UI nem do 3D.
 
 ## 12. O que não foi lido
