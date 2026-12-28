@@ -57,9 +57,7 @@ import com.chavesdev.rollit.ui.theme.RollitTheme
 import com.chavesdev.rollit.viewmodel.RollTrigger
 import com.chavesdev.rollit.viewmodel.RollUiState
 import com.chavesdev.rollit.viewmodel.RollViewModel
-import com.google.android.gms.ads.nativead.NativeAdOptions
 import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
-import com.google.android.libraries.ads.mobile.sdk.common.VideoOptions
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoader
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoaderCallback
@@ -81,8 +79,6 @@ fun MainRollScreen(
     val adUnitId = stringResource(R.string.native_add_id)
 
     DisposableEffect(Unit) {
-        val videoOptions = VideoOptions.Builder().setStartMuted(true).build()
-        val nativeAdOptions = NativeAdOptions.Builder().setMediaAspectRatio(NativeAd.NativeMediaAspectRatio.PORTRAIT.ordinal).build()
         val adRequest =
             NativeAdRequest
                 .Builder(adUnitId, listOf(NativeAd.NativeAdType.NATIVE))
