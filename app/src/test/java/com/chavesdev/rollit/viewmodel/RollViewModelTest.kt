@@ -1,9 +1,14 @@
 package com.chavesdev.rollit.viewmodel
 
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import com.chavesdev.rollit.hardware.DiceFeedback
 import com.chavesdev.rollit.model.DiceType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -13,6 +18,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -193,4 +199,106 @@ class RollViewModelTest {
             assertFalse(viewModel.uiState.value.isRolling)
             assertNotNull(viewModel.uiState.value.currentResult)
         }
+
+    @Test
+    fun rollDice_finalFeedbackWaitsUntilDieStops() =
+        runTest {
+            val feedback = RecordingFeedback()
+            viewModel = RollViewModel(feedbackManager = feedback, random = fixedRandom)
+
+            viewModel.rollDice()
+            advanceTimeBy(RESULT_TIME_MS + 1)
+
+            assertNotNull(viewModel.uiState.value.currentResult)
+            assertEquals(0, feedback.finalCues)
+
+            advanceUntilIdle()
+
+            assertEquals(1, feedback.finalCues)
+        }
+
+    @Test
+    fun rollDice_ignoredWhileDieIsStopping() =
+        runTest {
+            viewModel.rollDice()
+            advanceTimeBy(RESULT_TIME_MS + 1)
+            val firstResult = viewModel.uiState.value.currentResult
+            assertNotNull(firstResult)
+
+            viewModel.rollDice(RollTrigger.DEVICE_SHAKE)
+            advanceUntilIdle()
+
+            assertEquals(firstResult, viewModel.uiState.value.currentResult)
+            assertEquals(RollTrigger.GESTURE_SWIPE, viewModel.uiState.value.lastTrigger)
+        }
+
+    @Test
+    fun selectDiceType_whileDieIsStopping_allowsNewRollWithoutOldFeedback() =
+        runTest {
+            val feedback = RecordingFeedback()
+            viewModel = RollViewModel(feedbackManager = feedback, random = fixedRandom)
+            viewModel.rollDice()
+            advanceTimeBy(RESULT_TIME_MS + 1)
+
+            viewModel.selectDiceType(DiceType.D20)
+            viewModel.rollDice()
+            advanceUntilIdle()
+
+            val result = viewModel.uiState.value.currentResult
+            assertEquals(DiceType.D20, result?.diceType)
+            assertEquals(1, feedback.finalCues)
+        }
+
+    @Test
+    fun feedback_isReleasedOnlyWhenViewModelIsCleared() {
+        val feedback = RecordingFeedback()
+        val store = ViewModelStore()
+        val factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T = RollViewModel(feedbackManager = feedback) as T
+            }
+
+        val first = ViewModelProvider(store, factory)[RollViewModel::class.java]
+        // A rotation creates a new Activity that asks the same store for the ViewModel.
+        val afterRotation = ViewModelProvider(store, factory)[RollViewModel::class.java]
+
+        assertSame(first, afterRotation)
+        assertFalse(feedback.isReleased)
+
+        store.clear()
+
+        assertTrue(feedback.isReleased)
+    }
+
+    private class RecordingFeedback : DiceFeedback {
+        override var isSoundEnabled = true
+        override var isHapticsEnabled = true
+        var finalCues = 0
+            private set
+        var isReleased = false
+            private set
+
+        override fun playClickFeedback() = Unit
+
+        override fun playRollFeedback() {
+            finalCues++
+        }
+
+        override fun playCriticalHitFeedback() {
+            finalCues++
+        }
+
+        override fun playCriticalFailFeedback() {
+            finalCues++
+        }
+
+        override fun release() {
+            isReleased = true
+        }
+    }
+
+    private companion object {
+        const val RESULT_TIME_MS = RollViewModel.ANIMATION_DURATION_MS
+    }
 }

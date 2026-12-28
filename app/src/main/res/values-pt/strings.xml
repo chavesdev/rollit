@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name">Rollit</string>
     <string name="settings">Configurações</string>
     <string name="dice_hardware_settings">Configurações de Dados e Hardware</string>
     <string name="rolling">Rolando…</string>
@@ -35,5 +34,8 @@
     <string name="update_now">Atualizar Agora</string>
     <string name="volunteer_donation_title">Ajude o app</string>
     <string name="volunteer_donation_header">Ver este anúncio ajuda o app a se manter ativo</string>
+    <string name="close">Fechar</string>
+    <string name="ad_icon">Ícone do anúncio</string>
+    <string name="ad_rating_format">Avaliação: %1$s</string>
 
 </resources>

@@ -7,16 +7,16 @@ import android.content.Context
  */
 class FeedbackManager(
     context: Context,
-) {
+) : DiceFeedback {
     private val soundHapticsManager = SoundHapticsManager(context)
 
-    var isSoundEnabled: Boolean
+    override var isSoundEnabled: Boolean
         get() = soundHapticsManager.isSoundEnabled
         set(value) {
             soundHapticsManager.isSoundEnabled = value
         }
 
-    var isHapticsEnabled: Boolean
+    override var isHapticsEnabled: Boolean
         get() = soundHapticsManager.isHapticsEnabled
         set(value) {
             soundHapticsManager.isHapticsEnabled = value
@@ -38,13 +38,13 @@ class FeedbackManager(
 
     fun vibrateCriticalFail() = soundHapticsManager.vibrateCriticalFail()
 
-    fun playClickFeedback() = soundHapticsManager.playClickFeedback()
+    override fun playClickFeedback() = soundHapticsManager.playClickFeedback()
 
-    fun playRollFeedback() = soundHapticsManager.playRollFeedback()
+    override fun playRollFeedback() = soundHapticsManager.playRollFeedback()
 
-    fun playCriticalHitFeedback() = soundHapticsManager.playCriticalHitFeedback()
+    override fun playCriticalHitFeedback() = soundHapticsManager.playCriticalHitFeedback()
 
-    fun playCriticalFailFeedback() = soundHapticsManager.playCriticalFailFeedback()
+    override fun playCriticalFailFeedback() = soundHapticsManager.playCriticalFailFeedback()
 
-    fun release() = soundHapticsManager.release()
+    override fun release() = soundHapticsManager.release()
 }
