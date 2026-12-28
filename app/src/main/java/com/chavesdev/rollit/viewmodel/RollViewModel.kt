@@ -121,7 +121,7 @@ class RollViewModel(
         modifier: Int? = null,
         label: String? = null,
     ) {
-        if (_uiState.value.isRolling) return
+        if (_uiState.value.isRolling || _uiState.value.isSettling) return
 
         val targetDiceType = diceType ?: _uiState.value.selectedDiceType
         val targetQuantity = (quantity ?: _uiState.value.quantity)

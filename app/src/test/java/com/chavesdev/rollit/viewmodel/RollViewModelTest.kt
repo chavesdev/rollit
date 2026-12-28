@@ -218,6 +218,21 @@ class RollViewModelTest {
         }
 
     @Test
+    fun rollDice_ignoredWhileDieIsStopping() =
+        runTest {
+            viewModel.rollDice()
+            advanceTimeBy(RESULT_TIME_MS + 1)
+            val firstResult = viewModel.uiState.value.currentResult
+            assertNotNull(firstResult)
+
+            viewModel.rollDice(RollTrigger.DEVICE_SHAKE)
+            advanceUntilIdle()
+
+            assertEquals(firstResult, viewModel.uiState.value.currentResult)
+            assertEquals(RollTrigger.GESTURE_SWIPE, viewModel.uiState.value.lastTrigger)
+        }
+
+    @Test
     fun selectDiceType_whileDieIsStopping_allowsNewRollWithoutOldFeedback() =
         runTest {
             val feedback = RecordingFeedback()
