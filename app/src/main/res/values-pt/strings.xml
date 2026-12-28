@@ -6,6 +6,8 @@
     <string name="swipe_or_tap_to_roll">Deslize ou toque para rolar</string>
     <string name="roll_instructions">Deslize, toque no dado ou chacoalhe o telefone para rolar</string>
     <string name="total_label">Total: </string>
+    <string name="rpg_mode">Modo RPG</string>
+    <string name="choose_die">Escolha o dado</string>
     <string name="quantity">Quantidade</string>
     <string name="decrease_format">Diminuir %1$s</string>
     <string name="increase_format">Aumentar %1$s</string>

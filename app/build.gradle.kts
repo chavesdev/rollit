@@ -101,6 +101,7 @@ dependencies {
     implementation(libs.inapp.update)
     implementation(libs.inapp.update.ktx)
     implementation(libs.ads.mobile.sdk)
+    implementation(libs.sceneview)
 
     testImplementation(libs.androidx.core)
     testImplementation(libs.androidx.junit)

@@ -39,6 +39,7 @@ class RollViewModelTest {
     fun initialState_hasDefaultValues() {
         val state = viewModel.uiState.value
         assertEquals(DiceType.D6, state.selectedDiceType)
+        assertFalse(state.isRpgMode)
         assertEquals(1, state.quantity)
         assertEquals(0, state.modifier)
         assertFalse(state.isRolling)
@@ -56,6 +57,42 @@ class RollViewModelTest {
     fun selectDiceType_updatesState() {
         viewModel.selectDiceType(DiceType.D20)
         assertEquals(DiceType.D20, viewModel.uiState.value.selectedDiceType)
+    }
+
+    @Test
+    fun selectDiceType_clearsResultOfPreviousDie() =
+        runTest {
+            viewModel.rollDice()
+            advanceUntilIdle()
+            assertNotNull(viewModel.uiState.value.currentResult)
+
+            viewModel.selectDiceType(DiceType.D20)
+
+            assertNull(viewModel.uiState.value.currentResult)
+        }
+
+    @Test
+    fun selectDiceType_whileRolling_cancelsRoll() =
+        runTest {
+            viewModel.rollDice()
+
+            viewModel.selectDiceType(DiceType.D20)
+            advanceUntilIdle()
+
+            assertFalse(viewModel.uiState.value.isRolling)
+            assertNull(viewModel.uiState.value.currentResult)
+        }
+
+    @Test
+    fun setRpgMode_disabled_restoresDefaultDie() {
+        viewModel.setRpgMode(true)
+        assertTrue(viewModel.uiState.value.isRpgMode)
+        viewModel.selectDiceType(DiceType.D20)
+
+        viewModel.setRpgMode(false)
+
+        assertFalse(viewModel.uiState.value.isRpgMode)
+        assertEquals(DiceType.D6, viewModel.uiState.value.selectedDiceType)
     }
 
     @Test

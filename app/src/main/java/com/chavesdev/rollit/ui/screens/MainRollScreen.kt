@@ -1,6 +1,11 @@
 package com.chavesdev.rollit.ui.screens
 
 import android.util.Log
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,10 +15,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.VolunteerActivism
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -38,8 +46,9 @@ import com.chavesdev.rollit.R
 import com.chavesdev.rollit.model.DiceRollHistoryItem
 import com.chavesdev.rollit.model.DiceType
 import com.chavesdev.rollit.model.RollResult
-import com.chavesdev.rollit.ui.components.AnimatedDiceView
+import com.chavesdev.rollit.ui.components.AnimatedDiceView3D
 import com.chavesdev.rollit.ui.components.BannerAdView
+import com.chavesdev.rollit.ui.components.RpgDicePanel
 import com.chavesdev.rollit.ui.components.SettingsSheet
 import com.chavesdev.rollit.ui.components.ShakeSensorEffect
 import com.chavesdev.rollit.ui.components.UpdateAvailableSheet
@@ -116,6 +125,8 @@ fun MainRollScreen(
             uiState = uiState,
             onSwipeRoll = { viewModel.triggerRoll(RollTrigger.GESTURE_SWIPE) },
             onShakeRoll = { viewModel.rollDice(RollTrigger.DEVICE_SHAKE) },
+            onRpgModeToggle = viewModel::setRpgMode,
+            onDiceTypeSelected = viewModel::selectDiceType,
             onVolunteerClick = { viewModel.showVolunteerScreen(true) },
             onShakeToggle = viewModel::setShakeEnabled,
             onSoundToggle = viewModel::setSoundEnabled,
@@ -137,6 +148,8 @@ fun MainRollScreenContent(
     uiState: RollUiState,
     onSwipeRoll: () -> Unit,
     onShakeRoll: () -> Unit,
+    onRpgModeToggle: (Boolean) -> Unit,
+    onDiceTypeSelected: (DiceType) -> Unit,
     onVolunteerClick: () -> Unit,
     onShakeToggle: (Boolean) -> Unit,
     onSoundToggle: (Boolean) -> Unit,
@@ -171,6 +184,21 @@ fun MainRollScreenContent(
                     )
                 },
                 actions = {
+                    IconToggleButton(
+                        checked = uiState.isRpgMode,
+                        onCheckedChange = onRpgModeToggle,
+                        colors =
+                            IconButtonDefaults.iconToggleButtonColors(
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                                checkedContainerColor = MaterialTheme.colorScheme.primary,
+                                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
+                            ),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.SportsEsports,
+                            contentDescription = stringResource(R.string.rpg_mode),
+                        )
+                    }
                     // Volunteer Activism Icon beside the settings icon
                     if (uiState.shouldShowVolunteerButton) {
                         IconButton(onClick = onVolunteerClick) {
@@ -216,14 +244,24 @@ fun MainRollScreenContent(
                         .fillMaxWidth(),
                 contentAlignment = Alignment.Center,
             ) {
-                AnimatedDiceView(
+                AnimatedDiceView3D(
                     diceType = uiState.selectedDiceType,
                     quantity = uiState.quantity,
                     isRolling = uiState.isRolling,
-                    rollingValues = uiState.rollingDisplayValues,
                     currentResult = uiState.currentResult,
                     onSwipeRoll = onSwipeRoll,
                     modifier = Modifier.fillMaxSize(),
+                )
+            }
+
+            AnimatedVisibility(
+                visible = uiState.isRpgMode,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut(),
+            ) {
+                RpgDicePanel(
+                    selectedDiceType = uiState.selectedDiceType,
+                    onDiceTypeSelected = onDiceTypeSelected,
                 )
             }
 
@@ -276,6 +314,7 @@ fun MainRollScreenPreview() {
     val sampleState =
         RollUiState(
             selectedDiceType = DiceType.D20,
+            isRpgMode = true,
             quantity = 1,
             modifier = 3,
             currentResult = sampleRoll,
@@ -294,6 +333,8 @@ fun MainRollScreenPreview() {
             uiState = sampleState,
             onSwipeRoll = {},
             onShakeRoll = {},
+            onRpgModeToggle = {},
+            onDiceTypeSelected = {},
             onVolunteerClick = {},
             onShakeToggle = {},
             onSoundToggle = {},
