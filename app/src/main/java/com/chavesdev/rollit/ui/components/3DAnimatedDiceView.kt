@@ -51,6 +51,7 @@ import com.chavesdev.rollit.R
 import com.chavesdev.rollit.model.DiceType
 import com.chavesdev.rollit.model.RollResult
 import com.chavesdev.rollit.ui.theme.RollitTheme
+import com.chavesdev.rollit.viewmodel.RollViewModel
 import com.google.android.filament.MaterialInstance
 import io.github.sceneview.SceneScope
 import io.github.sceneview.SceneView
@@ -63,10 +64,8 @@ import io.github.sceneview.rememberEngine
 import io.github.sceneview.rememberModelInstance
 import io.github.sceneview.rememberModelLoader
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private const val SETTLE_DURATION_MS = 700
 private const val BODY_MATERIAL = "Body"
 private const val PERCENTILE_SCALE = 0.7f
 private const val PERCENTILE_OFFSET = 0.42f
@@ -78,7 +77,7 @@ private val CritHitDieColor = Color(0xFF3D8C31)
 /**
  * Interactive dice box that renders real 3D models (GLB meshes) with SceneView/Filament.
  *
- * The die spins while [isRolling] is true. When the result arrives it decelerates and lands on the
+ * The die spins while [isRolling] is true. While [isSettling] is true it decelerates and lands on the
  * rolled face, and only then is the total announced.
  */
 @Composable
@@ -86,21 +85,12 @@ fun AnimatedDiceView3D(
     diceType: DiceType,
     quantity: Int,
     isRolling: Boolean,
+    isSettling: Boolean,
     currentResult: RollResult?,
     onSwipeRoll: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var isSettled by remember(diceType) { mutableStateOf(!isRolling) }
-    LaunchedEffect(diceType, isRolling) {
-        if (isRolling) {
-            isSettled = false
-        } else if (!isSettled) {
-            delay(SETTLE_DURATION_MS.toLong())
-            isSettled = true
-        }
-    }
-
-    val isBusy = isRolling || !isSettled
+    val isBusy = isRolling || isSettling
     val value =
         currentResult
             ?.takeIf { it.diceType == diceType && it.quantity == quantity }
@@ -299,7 +289,7 @@ private suspend fun Animatable<Float, AnimationVector1D>.spin(periodMs: Int) {
 /** Keeps turning forward for one to two turns and stops at [angle]. */
 private suspend fun Animatable<Float, AnimationVector1D>.settleOn(angle: Float) {
     val target = value + 360f + (angle - value).mod(360f)
-    animateTo(target, tween(durationMillis = SETTLE_DURATION_MS, easing = LinearOutSlowInEasing))
+    animateTo(target, tween(durationMillis = RollViewModel.SETTLE_DURATION_MS.toInt(), easing = LinearOutSlowInEasing))
 }
 
 private fun MaterialInstance.setBaseColor(color: Color) {
@@ -555,6 +545,7 @@ private fun AnimatedDiceView3DPreview() {
             diceType = DiceType.D6,
             quantity = 1,
             isRolling = false,
+            isSettling = false,
             currentResult = null,
             onSwipeRoll = {},
         )

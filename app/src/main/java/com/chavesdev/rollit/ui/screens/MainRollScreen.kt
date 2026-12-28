@@ -248,6 +248,7 @@ fun MainRollScreenContent(
                     diceType = uiState.selectedDiceType,
                     quantity = uiState.quantity,
                     isRolling = uiState.isRolling,
+                    isSettling = uiState.isSettling,
                     currentResult = uiState.currentResult,
                     onSwipeRoll = onSwipeRoll,
                     modifier = Modifier.fillMaxSize(),

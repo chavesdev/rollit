@@ -13,6 +13,8 @@ data class RollUiState(
     val quantity: Int = 1,
     val modifier: Int = 0,
     val isRolling: Boolean = false,
+    /** The result is known, but the die is still slowing down to show it. */
+    val isSettling: Boolean = false,
     val rollingDisplayValues: List<Int> = emptyList(),
     val currentResult: RollResult? = null,
     val history: List<DiceRollHistoryItem> = emptyList(),

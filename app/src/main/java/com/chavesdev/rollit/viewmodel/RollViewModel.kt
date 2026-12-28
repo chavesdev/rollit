@@ -107,6 +107,7 @@ class RollViewModel(
         _uiState.update {
             it.copy(
                 isRolling = false,
+                isSettling = false,
                 rollingDisplayValues = emptyList(),
                 currentResult = null,
             )
@@ -165,10 +166,15 @@ class RollViewModel(
                 _uiState.update { state ->
                     state.copy(
                         isRolling = false,
+                        isSettling = true,
                         rollingDisplayValues = emptyList(),
                         currentResult = finalResult,
                     )
                 }
+
+                // Wait for the die to stop, so the sound doesn't give the result away early
+                delay(SETTLE_DURATION_MS)
+                _uiState.update { it.copy(isSettling = false) }
 
                 // Feedback on final result
                 if (finalResult.isCriticalHit) {
@@ -236,5 +242,6 @@ class RollViewModel(
         const val MAX_MODIFIER = 10
         const val ANIMATION_DURATION_MS = 600L
         const val ANIMATION_STEPS = 6
+        const val SETTLE_DURATION_MS = 700L
     }
 }

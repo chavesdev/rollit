@@ -8,6 +8,7 @@ import com.chavesdev.rollit.model.DiceType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -200,6 +201,40 @@ class RollViewModelTest {
         }
 
     @Test
+    fun rollDice_finalFeedbackWaitsUntilDieStops() =
+        runTest {
+            val feedback = RecordingFeedback()
+            viewModel = RollViewModel(feedbackManager = feedback, random = fixedRandom)
+
+            viewModel.rollDice()
+            advanceTimeBy(RESULT_TIME_MS + 1)
+
+            assertNotNull(viewModel.uiState.value.currentResult)
+            assertEquals(0, feedback.finalCues)
+
+            advanceUntilIdle()
+
+            assertEquals(1, feedback.finalCues)
+        }
+
+    @Test
+    fun selectDiceType_whileDieIsStopping_allowsNewRollWithoutOldFeedback() =
+        runTest {
+            val feedback = RecordingFeedback()
+            viewModel = RollViewModel(feedbackManager = feedback, random = fixedRandom)
+            viewModel.rollDice()
+            advanceTimeBy(RESULT_TIME_MS + 1)
+
+            viewModel.selectDiceType(DiceType.D20)
+            viewModel.rollDice()
+            advanceUntilIdle()
+
+            val result = viewModel.uiState.value.currentResult
+            assertEquals(DiceType.D20, result?.diceType)
+            assertEquals(1, feedback.finalCues)
+        }
+
+    @Test
     fun feedback_isReleasedOnlyWhenViewModelIsCleared() {
         val feedback = RecordingFeedback()
         val store = ViewModelStore()
@@ -246,5 +281,9 @@ class RollViewModelTest {
         override fun release() {
             isReleased = true
         }
+    }
+
+    private companion object {
+        const val RESULT_TIME_MS = RollViewModel.ANIMATION_DURATION_MS
     }
 }
