@@ -22,7 +22,7 @@
 - Pacote `com.chavesdev.rollit`, publicado na Play Store. Versão no Gradle: `1.0.330` (`versionCode 100000330`).
 - `minSdk 24`, `targetSdk` e `compileSdk 37`, bytecode Java 11.
 - Idiomas: inglês (padrão) e português (`values-pt`).
-- **Tem anúncios** (AdMob: banner e nativo).
+- **Anúncios ocultos** (AdMob: banner e nativo). O código continua no app e volta com `SHOW_ADS = true` em `MainRollScreen.kt`. O SDK ainda é iniciado na `MainActivity`.
 
 ## 3. Localização
 
@@ -136,7 +136,7 @@ Comandos, na raiz do repositório:
 | Ativar o histórico | `rollDice` (gravar), nova UI, persistência |
 | Salvar configurações | `RollViewModel` e DataStore (já declarado) |
 | Mudar sons ou vibração | `SoundHapticsManager.kt` |
-| Mudar anúncios | `BannerAdView`, `MainRollScreen`, `VolunteerSupportScreen` |
+| Mudar anúncios | `SHOW_ADS` em `MainRollScreen`, `BannerAdView`, `VolunteerSupportScreen` |
 | Mudar textos | `values/strings.xml` **e** `values-pt/strings.xml` |
 | Mudar cores | `ui/theme/Color.kt`, `Theme.kt` (o app usa sempre o tema escuro) |
 
