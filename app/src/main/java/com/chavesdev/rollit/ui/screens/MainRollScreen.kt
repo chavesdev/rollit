@@ -200,7 +200,7 @@ fun MainRollScreenContent(
                         IconButton(onClick = onVolunteerClick) {
                             Icon(
                                 imageVector = Icons.Default.VolunteerActivism,
-                                contentDescription = "Support App",
+                                contentDescription = stringResource(R.string.volunteer_donation_title),
                                 tint = MaterialTheme.colorScheme.onSurface,
                             )
                         }

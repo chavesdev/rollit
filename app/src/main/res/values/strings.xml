@@ -35,4 +35,7 @@
     <string name="update_now">Update Now</string>
     <string name="volunteer_donation_title">Support the app</string>
     <string name="volunteer_donation_header">Seeing this helps the app to keep alive</string>
+    <string name="close">Close</string>
+    <string name="ad_icon">Ad icon</string>
+    <string name="ad_rating_format">Rated %1$s</string>
 </resources>

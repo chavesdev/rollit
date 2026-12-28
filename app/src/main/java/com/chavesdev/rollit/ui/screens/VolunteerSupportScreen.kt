@@ -31,9 +31,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
+import com.chavesdev.rollit.R
 import com.chavesdev.rollit.ui.ads.NativeAdBodyView
 import com.chavesdev.rollit.ui.ads.NativeAdButton
 import com.chavesdev.rollit.ui.ads.NativeAdCallToActionView
@@ -157,7 +159,7 @@ fun VolunteerSupportScreen(
             ) {
                 Icon(
                     imageVector = Icons.Default.Close,
-                    contentDescription = "Close",
+                    contentDescription = stringResource(R.string.close),
                     tint =
                         if (isCloseEnabled) {
                             MaterialTheme.colorScheme.onSurface
@@ -183,12 +185,12 @@ fun DisplayNativeAdView(ad: NativeAd) {
                     NativeAdIconView(Modifier.padding(5.dp)) {
                         icon.drawable
                             ?.toBitmap()
-                            ?.let { Image(bitmap = it.asImageBitmap(), "Icon") }
+                            ?.let { Image(bitmap = it.asImageBitmap(), contentDescription = stringResource(R.string.ad_icon)) }
                     }
                 }
                 Column {
                     ad.headline?.let { NativeAdHeadlineView { Text(text = it) } }
-                    ad.starRating?.let { NativeAdStarRatingView { Text(text = "Rated $it") } }
+                    ad.starRating?.let { NativeAdStarRatingView { Text(text = stringResource(R.string.ad_rating_format, it.toString())) } }
                 }
             }
 
