@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
@@ -63,6 +64,9 @@ import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoader
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoaderCallback
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdRequest
 
+/** Set to true to bring back the banner and the support button in the top bar. */
+private const val SHOW_ADS = false
+
 /**
  * Main Roll Screen composable bound to [RollViewModel].
  */
@@ -79,6 +83,9 @@ fun MainRollScreen(
     val adUnitId = stringResource(R.string.native_add_id)
 
     DisposableEffect(Unit) {
+        // The support button only appears after an ad loads, so skipping the request also hides it.
+        if (!SHOW_ADS) return@DisposableEffect onDispose { }
+
         val adRequest =
             NativeAdRequest
                 .Builder(adUnitId, listOf(NativeAd.NativeAdType.NATIVE))
@@ -229,7 +236,8 @@ fun MainRollScreenContent(
                             listOf(Color(0xFF0F172A), DeepNavyBackground),
                             radius = 1200f,
                         ),
-                    ).padding(innerPadding),
+                    ).padding(innerPadding)
+                    .navigationBarsPadding(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             // Immersive Fullscreen Animated Dice View
@@ -263,13 +271,15 @@ fun MainRollScreenContent(
             }
 
             // Banner Ad at the bottom of the screen
-            BannerAdView(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 8.dp),
-                adUnitId = stringResource(R.string.banner_home_bottom),
-            )
+            if (SHOW_ADS) {
+                BannerAdView(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 8.dp),
+                    adUnitId = stringResource(R.string.banner_home_bottom),
+                )
+            }
         }
 
         // Settings Bottom Sheet
