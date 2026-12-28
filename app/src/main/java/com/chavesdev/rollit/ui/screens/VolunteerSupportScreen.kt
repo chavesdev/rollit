@@ -1,6 +1,7 @@
 package com.chavesdev.rollit.ui.screens
 
 import android.util.Log
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -61,6 +62,9 @@ fun VolunteerSupportScreen(
 ) {
     var isCloseEnabled by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+
+    // Always available, so nobody gets stuck here if the ad video never starts.
+    BackHandler(onBack = onBackClick)
 
     DisposableEffect(nativeAd) {
         var timerJob: Job? = null
