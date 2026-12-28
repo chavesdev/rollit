@@ -1,0 +1,136 @@
+name: Update README
+
+# Rebuilds the README feature list after a release is merged or a build.gradle file changes on main.
+# The rules for the text live in .claude/skills/update-readme/SKILL.md.
+#
+# Needs, once:
+#   - secret CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`) or ANTHROPIC_API_KEY
+#   - Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests"
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  detect:
+    name: Check if this is a release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Look for a release merge or a build.gradle change
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          reason=""
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            reason="started by hand"
+          else
+            # After a force push the old commit may be gone, so fall back to the parent.
+            git cat-file -e "$BEFORE^{commit}" 2>/dev/null || BEFORE="$AFTER^"
+            changed=$(git diff --name-only "$BEFORE" "$AFTER")
+            branches=$(gh api "repos/$REPO/commits/$AFTER/pulls" --jq '.[] | select(.merged_at != null) | .head.ref')
+            if grep -qE '(^|/)build\.gradle(\.kts)?$' <<< "$changed"; then
+              reason="build.gradle changed"
+            elif grep -q '^release/' <<< "$branches"; then
+              reason="release branch merged"
+            fi
+          fi
+          echo "${reason:-Not a release, nothing to do}"
+          if [ -n "$reason" ]; then echo "run=true"; else echo "run=false"; fi >> "$GITHUB_OUTPUT"
+
+  update:
+    name: Update the feature list
+    needs: detect
+    if: needs.detect.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: update-readme
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code@2
+
+      # Claude can only read the code and edit README.md: no shell, no network tools, no GitHub token.
+      - name: Rewrite the feature list
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN$ANTHROPIC_API_KEY" ]; then
+            echo "::error::Add the CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY secret to this repository."
+            exit 1
+          fi
+          [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || unset CLAUDE_CODE_OAUTH_TOKEN
+          [ -n "$ANTHROPIC_API_KEY" ] || unset ANTHROPIC_API_KEY
+          claude -p "/update-readme" \
+            --permission-mode dontAsk \
+            --tools "Read,Glob,Grep,Edit" \
+            --allowedTools "Read,Glob,Grep,Edit(README.md)"
+
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: docs/update-readme
+        run: |
+          changed=$(git status --porcelain)
+          if [ -z "$changed" ]; then
+            echo "README is already up to date."
+            exit 0
+          fi
+          if [ "$changed" != " M README.md" ]; then
+            echo "::error::Files other than README.md changed, stopping."
+            echo "$changed"
+            exit 1
+          fi
+          for marker in start end; do
+            if [ "$(grep -c "<!-- features:$marker -->" README.md)" != "1" ]; then
+              echo "::error::README.md must have exactly one features:$marker marker."
+              exit 1
+            fi
+          done
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git commit -m "Update README features" README.md
+          gh auth setup-git
+          # The branch belongs to this workflow, so an open pull request is refreshed instead of duplicated.
+          git push --force origin "$BRANCH"
+
+          if [ -n "$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[].number')" ]; then
+            echo "Updated the pull request that was already open."
+          else
+            gh pr create --base main --head "$BRANCH" \
+              --title "Update README features" \
+              --body "Feature list rebuilt from the code on \`main\`. Please review it before merging."
+          fi
