@@ -2,7 +2,7 @@ package com.chavesdev.rollit.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.chavesdev.rollit.hardware.FeedbackManager
+import com.chavesdev.rollit.hardware.DiceFeedback
 import com.chavesdev.rollit.model.DiceRollHistoryItem
 import com.chavesdev.rollit.model.DiceType
 import com.chavesdev.rollit.model.RollResult
@@ -20,7 +20,7 @@ import kotlin.random.Random
  * rolling animation state, user settings, and history tracking.
  */
 class RollViewModel(
-    private val feedbackManager: FeedbackManager? = null,
+    private val feedbackManager: DiceFeedback? = null,
     private val random: Random = Random.Default,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(RollUiState())
@@ -221,6 +221,11 @@ class RollViewModel(
 
     fun showVolunteerButton() {
         _uiState.update { it.copy(shouldShowVolunteerButton = true) }
+    }
+
+    override fun onCleared() {
+        feedbackManager?.release()
+        super.onCleared()
     }
 
     companion object {

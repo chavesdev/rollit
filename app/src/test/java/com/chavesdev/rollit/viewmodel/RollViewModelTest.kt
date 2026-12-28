@@ -1,5 +1,9 @@
 package com.chavesdev.rollit.viewmodel
 
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import com.chavesdev.rollit.hardware.DiceFeedback
 import com.chavesdev.rollit.model.DiceType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -13,6 +17,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -193,4 +198,53 @@ class RollViewModelTest {
             assertFalse(viewModel.uiState.value.isRolling)
             assertNotNull(viewModel.uiState.value.currentResult)
         }
+
+    @Test
+    fun feedback_isReleasedOnlyWhenViewModelIsCleared() {
+        val feedback = RecordingFeedback()
+        val store = ViewModelStore()
+        val factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T = RollViewModel(feedbackManager = feedback) as T
+            }
+
+        val first = ViewModelProvider(store, factory)[RollViewModel::class.java]
+        // A rotation creates a new Activity that asks the same store for the ViewModel.
+        val afterRotation = ViewModelProvider(store, factory)[RollViewModel::class.java]
+
+        assertSame(first, afterRotation)
+        assertFalse(feedback.isReleased)
+
+        store.clear()
+
+        assertTrue(feedback.isReleased)
+    }
+
+    private class RecordingFeedback : DiceFeedback {
+        override var isSoundEnabled = true
+        override var isHapticsEnabled = true
+        var finalCues = 0
+            private set
+        var isReleased = false
+            private set
+
+        override fun playClickFeedback() = Unit
+
+        override fun playRollFeedback() {
+            finalCues++
+        }
+
+        override fun playCriticalHitFeedback() {
+            finalCues++
+        }
+
+        override fun playCriticalFailFeedback() {
+            finalCues++
+        }
+
+        override fun release() {
+            isReleased = true
+        }
+    }
 }

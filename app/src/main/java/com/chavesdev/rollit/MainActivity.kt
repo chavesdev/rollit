@@ -37,8 +37,6 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-    private var feedbackManager: FeedbackManager? = null
-
     private var appUpdateManager: AppUpdateManager? = null
     private lateinit var appUpdateInfo: AppUpdateInfo
     private var rollViewModel: RollViewModel? = null
@@ -54,8 +52,6 @@ class MainActivity : ComponentActivity() {
             )
         }
 
-        feedbackManager = FeedbackManager(applicationContext)
-
         setContent {
             RollitTheme {
                 Surface(
@@ -68,7 +64,7 @@ class MainActivity : ComponentActivity() {
                                 object : ViewModelProvider.Factory {
                                     @Suppress("UNCHECKED_CAST")
                                     override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                                        RollViewModel(feedbackManager = feedbackManager) as T
+                                        RollViewModel(feedbackManager = FeedbackManager(applicationContext)) as T
                                 },
                         )
                     rollViewModel = viewModel
@@ -82,12 +78,6 @@ class MainActivity : ComponentActivity() {
 
         appUpdateManager = AppUpdateManagerFactory.create(this)
         checkUpdates()
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        feedbackManager?.release()
-        feedbackManager = null
     }
 
     private fun checkUpdates() {
