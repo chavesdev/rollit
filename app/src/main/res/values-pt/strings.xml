@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name">Rollit</string>
     <string name="settings">Configurações</string>
     <string name="dice_hardware_settings">Configurações de Dados e Hardware</string>
     <string name="rolling">Rolando…</string>

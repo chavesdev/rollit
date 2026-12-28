@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Rollit</string>
+    <string name="app_name" translatable="false">Rollit</string>
     <string name="settings">Settings</string>
     <string name="dice_hardware_settings">Dice &amp; Hardware Settings</string>
     <string name="rolling">Rolling…</string>
