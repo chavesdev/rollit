@@ -15,6 +15,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.chavesdev.rollit.hardware.FeedbackManager
 import com.chavesdev.rollit.ui.screens.MainRollScreen
+import com.chavesdev.rollit.ui.screens.SHOW_ADS
 import com.chavesdev.rollit.ui.theme.RollitTheme
 import com.chavesdev.rollit.viewmodel.RollViewModel
 import com.google.android.libraries.ads.mobile.sdk.MobileAds
@@ -45,11 +46,13 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        CoroutineScope(Dispatchers.IO).launch {
-            MobileAds.initialize(
-                applicationContext,
-                InitializationConfig.Builder(getString(R.string.app_add_id)).build(),
-            )
+        if (SHOW_ADS) {
+            CoroutineScope(Dispatchers.IO).launch {
+                MobileAds.initialize(
+                    applicationContext,
+                    InitializationConfig.Builder(getString(R.string.app_add_id)).build(),
+                )
+            }
         }
 
         setContent {

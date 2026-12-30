@@ -64,8 +64,8 @@ import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoader
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoaderCallback
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdRequest
 
-/** Set to true to bring back the banner and the support button in the top bar. */
-private const val SHOW_ADS = false
+/** Set to true to start the ads SDK and bring back the banner and the support button in the top bar. */
+internal const val SHOW_ADS = false
 
 /**
  * Main Roll Screen composable bound to [RollViewModel].

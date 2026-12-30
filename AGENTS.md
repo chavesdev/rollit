@@ -19,10 +19,10 @@
 - App Android de rolar dados. Rola por toque, por arrasto ou chacoalhando o aparelho.
 - Kotlin, Jetpack Compose, Material 3, MVVM com `StateFlow`. Um módulo (`:app`), uma Activity.
 - Dados em 3D real com SceneView/Filament e modelos GLB.
-- Pacote `com.chavesdev.rollit`, publicado na Play Store. Versão no Gradle: `1.0.330` (`versionCode 100000330`).
+- Pacote `com.chavesdev.rollit`, publicado na Play Store. Versão no Gradle: `1.0.5` (`versionCode 100000500`).
 - `minSdk 24`, `targetSdk` e `compileSdk 37`, bytecode Java 11.
 - Idiomas: inglês (padrão) e português (`values-pt`).
-- **Anúncios ocultos** (AdMob: banner e nativo). O código continua no app e volta com `SHOW_ADS = true` em `MainRollScreen.kt`. O SDK ainda é iniciado na `MainActivity`.
+- **Anúncios ocultos** (AdMob: banner e nativo). O código continua no app e volta com `SHOW_ADS = true` em `MainRollScreen.kt`. Com `false`, a `MainActivity` também não inicia o SDK.
 
 ## 3. Localização
 
@@ -32,7 +32,7 @@ Código em `app/src/main/java/com/chavesdev/rollit/`. Os caminhos da seção 4 p
 
 | Arquivo | Papel |
 |---|---|
-| `MainActivity.kt` | Inicializa o AdMob, cria o `RollViewModel` com seu `FeedbackManager` (factory manual), checa atualização in-app |
+| `MainActivity.kt` | Inicializa o AdMob (só com `SHOW_ADS = true`), cria o `RollViewModel` com seu `FeedbackManager` (factory manual), checa atualização in-app |
 | `model/DiceType.kt` | Enum D4, D6, D8, D10, D12, D20, D100; `roll`, `rollMultiple`, `fromSides` |
 | `model/RollResult.kt` | Resultado: `rolls`, `modifier`, `total`, `isCriticalHit`, `isCriticalFail`, `formula` |
 | `model/DiceRollHistoryItem.kt` | Item de histórico (ver seção 8) |
